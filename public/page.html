@@ -60,7 +60,7 @@
 <button type="button" class="backbtn" id="fbback">‹ Back to games</button>
 <h2 id="fbdtitle" data-draw="fbdtitle" data-source="fixtures">—</h2>
 <div class="rvres" data-draw="rvres" data-source="history archive"></div>
-<div id="fbdetail" class="gdetail" data-draw="fbdetail" data-source="fixtures table uclx socp hs_soc livegames livebox"></div>
+<div id="fbdetail" class="gdetail" data-draw="fbdetail" data-source="fixtures table uclx socp tstyle hs_soc livegames livebox"></div>
 </section>
 </div>
 </div>
@@ -563,7 +563,7 @@ function teamCard(t, g) {
   const mine = fz ? (t.team === g.away ? fz.away_pts : fz.home_pts) : null, theirs = fz ? (t.team === g.away ? fz.home_pts : fz.away_pts) : null;
   const add = (k, v) => { kv.append(el('dt', k), typeof v === 'string' ? el('dd', v) : ddOf(...v)); };
   add('Record', t.record + ', ' + f1(t.ppg) + ' ppg scored, ' + f1(t.opp_ppg) + ' allowed (' + (t.diff > 0 ? '+' : '') + f1(t.diff) + ')');
-  if (t.off_rank != null && t.def_rank != null) add('NBA rank', 'offence ' + t.off_rank + ', defence ' + t.def_rank + ' of 30 (1 = best)');
+  if (t.off_rank != null && t.def_rank != null) { const o = (r, v, k) => (v == null ? '' : v + ' (#' + k + ')'); add('Season rating', 'offence ' + o(0, t.ortg, t.off_rank) + ', defence ' + o(0, t.drtg, t.def_rank) + ' per 100 possessions'); if (t.off5) add('Last 5 games', 'offence ' + o(0, t.ortg5, t.off5) + ', defence ' + o(0, t.drtg5, t.def5)); }
   add('Home split', t.home_rec + (t.home_pf != null ? ', ' + f1(t.home_pf) + ' for / ' + f1(t.home_pa) + ' against' : ''));
   add('Away split', t.away_rec + (t.away_pf != null ? ', ' + f1(t.away_pf) + ' for / ' + f1(t.away_pa) + ' against' : ''));
   add('Avg game total', f1(t.avg_total));
@@ -992,8 +992,8 @@ function nflMore(x) {
   const T = rows('nfltable'), A = T.find((t) => t.team === x.away) || {}, H = T.find((t) => t.team === x.home) || {};
   const tbl = (head, data) => { const t = document.createElement('table'); const hr = document.createElement('tr'); head.forEach((c, i) => hr.append(el('th', c, i ? 'n' : ''))); t.append(hr);
     data.forEach((r) => { const tr = document.createElement('tr'); r.forEach((c, i) => { const td = document.createElement('td'); if (i) td.className = 'n'; if (c instanceof Node) td.append(c); else td.textContent = String(c); tr.append(td); }); t.append(tr); }); return t; };
-  const TABS = [...(rvInTabs() ? [['rv', 'Result']] : []), ['pick', 'Game'], ['rate', 'Ratings'], ['ha', 'Home & away'], ['style', 'Style'], ['def', 'Defence'], ['tot', 'Totals'], ['inj', 'Injuries'], ['lu', 'Lineups'], ['bets', 'Best stats']];
-  const MAP = { 'Projection': 'pick', 'Recent games': 'pick', 'Offence and defence ratings': 'rate', 'Season stats': 'rate', 'Home and away': 'ha', 'How they play and how it affects this matchup': 'style', 'Defence: what they allow and how they pressure': 'def', 'Totals and scoring': 'tot', 'Over and under': 'tot', 'Injuries': 'inj', 'Lineups': 'lu' };
+  const TABS = [...(rvInTabs() ? [['rv', 'Result']] : []), ['pick', 'Game'], ['style', 'Styles'], ['tot', 'Totals'], ['lu', 'Line ups'], ['bets', 'Best stats']];
+  const MAP = { 'Projection': 'pick', 'Recent games': 'pick', 'Offence and defence ratings': 'pick', 'Season stats': 'pick', 'Home and away': 'pick', 'How they play and how it affects this matchup': 'style', 'Defence: what they allow and how they pressure': 'style', 'Totals and scoring': 'tot', 'Over and under': 'tot', 'Injuries': 'lu', 'Lineups': 'lu' };
   const panels = {};
   const sec = (h, ...n) => { const k = MAP[h] || 'pick'; const p = panels[k] || (panels[k] = el('div', null, 'nflpanel')); p.append(el('h4', h), ...n); };
   sec('Season stats', tbl(['', NFLS(x.away) + ' (away)', NFLS(x.home) + ' (home)'], [
@@ -1186,10 +1186,9 @@ const fbPitch = (xi, code, injList) => {
       const b = el(s ? 'button' : 'div', null, 'fbpl' + (s ? ' go' : ''));
       if (s) { b.type = 'button'; b.title = nm + ' (open profile)'; b.addEventListener('click', () => openAthlete('fb', id)); }
       b.style.left = (8 + (84 * (i + 0.5)) / arr.length) + '%'; b.style.top = (y / 118 * 100) + '%';
-      const face = el('span', null, 'fc'); face.append(avatar('soc', id, nm));
-      if (jersey) { const j = el('span', String(jersey), 'no'); j.style.background = clr; face.append(j); }
+      const face = el('span', null, 'fc'); const j = el('span', String(jersey || (p[7] === 'pend' ? '?' : '')), 'no'); j.style.background = clr; face.append(j);
       const inj = (injList || []).find((q) => String(q[0]) === String(id));
-      if (inj) face.append(el('span', inj[2] === 'Suspended' ? 'SUSP' : /doubt/i.test(inj[3]) ? 'DOUBT' : 'OUT', 'tag'));
+      if (inj) face.append(el('span', inj[2] === 'Suspended' ? 'SUSP' : /doubt/i.test(inj[3]) ? 'DOUBT' : 'OUT', 'tag')); else if (p[7]) face.append(el('span', p[7] === 'pend' ? 'TBC' : 'IN', 'tag'));
       const parts = nm.split(' '); const short = parts.length > 1 && parts[parts.length - 1].length > 2 ? parts.slice(1).join(' ') : nm;
       b.append(face, el('span', short, 'nm'));
       wrap.append(b);
@@ -1263,17 +1262,19 @@ dash.draw('fbdetail', (box) => {
     const pane = el('div', null, 'nblup');
     const xi = X && X.xi && X.xi[code];
     if (xi) {
-      pane.append(el('p', (xi.formation ? xi.formation + ' · ' : '') + 'from ' + xi.from, 'muted nbluout'));
-      pane.append(fbPitch(xi, code, injOf(code)));
+      const adj = SSG.fbAdjust(xi, injOf(code), code);
+      pane.append(el('p', (xi.formation ? xi.formation + ' · ' : '') + 'from ' + xi.from + ', adjusted for the injury report', 'muted nbluout'));
+      pane.append(fbPitch(adj.xi, code, injOf(code)));
+      adj.notes.forEach((q) => pane.append(el('p', q, 'muted nbluout')));
       const det = document.createElement('details'); det.className = 'fbnums'; det.addEventListener('click', (e) => e.stopPropagation()); det.append(el('summary', 'Season numbers (apps, goals, assists)'));
       const hh = el('div', null, 'nbluh'); hh.append(el('span', 'This season'), el('span', 'APPS'), el('span', 'G'), el('span', 'A')); det.append(hh);
-      xi.players.forEach(([id, nm, pos, jersey, , st5]) => {
+      adj.xi.players.forEach(([id, nm, pos, jersey, , st5]) => {
         const s = fbSeason(id);
         const row = el(s ? 'button' : 'div', null, 'nblur' + (s ? ' go' : '')); if (s) { row.type = 'button'; row.addEventListener('click', () => openAthlete('fb', id)); }
         const who = el('div', null, 'who'); const tx = el('div');
         const out = (injOf(code) || []).find((q) => String(q[0]) === String(id)); const nmEl = el('b', nm); if (out) nmEl.append(el('span', out[2] === 'Suspended' ? 'SUSP' : /doubt/i.test(out[3]) ? 'DOUBT' : 'OUT', 'fl'));
         tx.append(nmEl, el('small', [jersey ? '#' + jersey : '', pos, st5 + '/5 starts'].filter(Boolean).join(' | ')));
-        who.append(avatar('soc', id, nm), tx);
+        who.append(tx);
         row.append(who, ...(s ? [s.n, s.g, s.a] : ['–', '–', '–']).map((v) => el('span', String(v), 'n')));
         det.append(row);
       });
@@ -1329,12 +1330,15 @@ dash.draw('fbdetail', (box) => {
     [x.league + ' record (W-D-L)', tr(x.home).w != null ? tr(x.home).w + '-' + tr(x.home).d + '-' + tr(x.home).l + ', ' + tr(x.home).pts + ' pts' : '–', tr(x.away).w != null ? tr(x.away).w + '-' + tr(x.away).d + '-' + tr(x.away).l + ', ' + tr(x.away).pts + ' pts' : '–'],
     ['Last five (oldest to newest)', form(HC), form(AC)]]),
     el('p', 'Records cover this season\'s games in the club\'s league and the Champions League on ESPN.', 'muted')));
+  const l5cards = [];
   if (X && X.l5) {
     sides.forEach(([code, name]) => {
       const list = l5(code); if (!list.length) return;
-      put('rec', card(name + ': last five games', tbl(['Game (newest first)', 'Score', ''], list.map(([d, opp, ha, gf, ga, res, comp]) => { const c = el('div'); c.append(el('b', (ha === 'H' ? 'vs ' : 'at ') + opp), el('small', tmDay(d) + ' · ' + comp.replace(/^(UEFA|English|Spanish|Italian|German|French|Portuguese|Dutch|Turkish|Belgian) /, ''), 'muted fbsub')); return [c, gf + '-' + ga, wlEl(res)]; }))));
+      const lc5 = card(name + ': last five games', tbl(['Game (newest first)', 'Score', ''], list.map(([d, opp, ha, gf, ga, res, comp]) => { const c = el('div'); c.append(el('b', (ha === 'H' ? 'vs ' : 'at ') + opp), el('small', tmDay(d) + ' · ' + comp.replace(/^(UEFA|English|Spanish|Italian|German|French|Portuguese|Dutch|Turkish|Belgian) /, ''), 'muted fbsub')); return [c, gf + '-' + ga, wlEl(res)]; })));
+      l5cards.push(lc5); put('rec', lc5);
     });
   }
+
 
   // ---- Home & away
   const hh = fbRecParse(x.home_home), aa = fbRecParse(x.away_away);
@@ -1349,7 +1353,7 @@ dash.draw('fbdetail', (box) => {
   const edge = hh && rH && hh.n && rH.n ? Math.round((hh.wp - rH.wp)) : null, road = aa && rA && aa.n && rA.n ? Math.round((aa.wp - rA.wp)) : null;
   ha.append(el('p', 'Home advantage: ' + x.home + (edge == null ? ' have no home games yet.' : ' win ' + hh.wp + '% at home against ' + rH.wp + '% overall (' + (edge >= 0 ? '+' : '') + edge + ' points). ') + x.away + (road == null ? ' have no away games yet.' : ' win ' + aa.wp + '% away against ' + rA.wp + '% overall (' + (road >= 0 ? '+' : '') + road + ' points).')),
     el('p', 'The goals model gives the home side 8% more expected goals and the away side 6% fewer. Venue records come from small samples, so treat them as a guide.', 'muted'));
-  put('ha', ha);
+  put('pick', ha);
 
   // ---- Goals: both teams to score and totals
   put('goals', card('Both teams to score', tbl(H2, [
@@ -1391,10 +1395,11 @@ dash.draw('fbdetail', (box) => {
     hc.append(st, tbl(['Meeting', 'Score', 'Winner'], m.map((g) => { const c = el('div'); c.append(el('b', g[2] + ' v ' + g[3]), el('small', new Date(g[0] + 'T12:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + g[1], 'muted fbsub')); return [c, g[4] + '-' + g[5], g[4] === g[5] ? 'Draw' : g[4] > g[5] ? g[2] : g[3]]; })));
   }
   hc.append(el('p', 'This season: ' + x.h2h_season, 'muted keep'), el('p', 'ESPN records from 2014-15: Champions League, Europa League, Conference League and, for clubs from the same country, their league.', 'muted'));
+  if (window.SSG && SSG.fbExtras) SSG.fbExtras(x, HC, AC, l5cards, panels, put);
   put('h2h', hc);
 
   if (rvInTabs()) { const rb = el('div', null, 'rvres'); rb.append(...rvBanner(), el('p', 'The other tabs show the full pre-game breakdown exactly as it was when we made the pick.', 'muted rvrnote')); panels.rv = rb; }
-  const TABS = [['rv', 'Result'], ['pick', 'Game'], ['rec', 'Records'], ['ha', 'Home & away'], ['goals', 'Goals'], ['h2h', 'Head-to-head']];
+  const TABS = [['rv', 'Result'], ['pick', 'Game'], ['rec', 'Records'], ['goals', 'Goals'], ['h2h', 'Head-to-head']];
   const nbar = el('div', null, 'nfltabs');
   const nshow = (k) => { FB_TAB[x.id] = k; Object.entries(panels).forEach(([q, p]) => { p.hidden = q !== k; }); nbar.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === k)); };
   TABS.forEach(([k, l]) => { if (!panels[k]) return; const b = el('button', l); b.type = 'button'; b.dataset.k = k; b.addEventListener('click', (e) => { e.stopPropagation(); nshow(k); try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (er) { window.scrollTo(0, 0); } }); nbar.append(b); });
@@ -2741,4 +2746,4 @@ const openBetResults = () => { sec = 'review'; applyView(); setTimeout(() => { c
 window.SSX = { finalOf, navBack, navDepth: () => NAV.length, navList: () => NAV.map(pageKey), openBetResults, openBets, openGame: (sp, id, day) => { if (sp === 'ufc') return openFight(id); ssOpenDay(sp, day); if (sp === 'nba') goDetail(id); else if (sp === 'fb') fbNav.go(id); else nflNav.go(id); }, get current() { return current; }, el, rows, plCur, plNeed, atNeed, plTeamNames, plRow, plGames, h2hGames, plUpcoming, plDate, plDraw, atLabel, atKeys, atGames, atRow, badge, bdX, norm, f1, avatar, openTeam, openFighter, openPlayer, openAthlete, toView, MON, PL, AT, AT_DS, AT_HS, AT_CUR, get sec() { return sec; }, get selDay() { return selDay; }, get dataGen() { return dataGen; } };
 </script>
 <script src="player.js"></script>
-<script src="games.js"></script><script src="edges.js"></script><script src="standings.js"></script>
+<script src="games.js"></script><script src="edges.js"></script><script src="fbpicks.js"></script><script src="standings.js"></script>

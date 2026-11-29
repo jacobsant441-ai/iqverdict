@@ -2392,3 +2392,14 @@ html body .bnav{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:mi
 
 /* Games page cards: contents nudged a little to the left (all sports) */
 .pgrid .gcard,#pgrid .gcard{padding-left:10px!important;padding-right:22px!important}
+/* Football lineup pitch: shirt-number circle instead of a face */
+#fbgame .fbpl .fc{display:flex;justify-content:center}
+#fbgame .fbpl .fc .no{position:static;min-width:30px;height:30px;line-height:27px;font-size:.82rem;border-width:2px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#fbgame .fbpl .fc .tag{top:-11px}
+#fbgame .fbst th.fbsec{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#8b919a);padding-top:12px}
+.zmcard .zmline{margin:3px 0;font-size:.82rem;line-height:1.35}
+.zmcard .zmline b{font-weight:700}
+/* Game tab row glitch fix: docking beside the back arrow used to change the row's padding (page height) while scrolling.
+   Keep its size fixed and nudge it up with a transform instead, so nothing reflows. */
+#gamepage .nfltabs.stuck,#nflgame .nfltabs.stuck,#fbgame .nfltabs.stuck{padding-top:6px!important;padding-bottom:6px!important;top:calc(var(--bt,12px) - 6px)!important;transform:none;transition:none!important}
+#gamepage .nfltabs,#nflgame .nfltabs,#fbgame .nfltabs{transition:none!important;overflow-anchor:none}

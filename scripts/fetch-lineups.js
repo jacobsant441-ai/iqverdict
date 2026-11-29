@@ -25,18 +25,30 @@ async function getJson(url) {
 }
 const OUT = /out|injured reserve|suspend/i, Q = /day-to-day|questionable|doubtful|probable|game-time/i;
 
+// ESPN's live injury feed (updated through the day, newer than the depth chart's own tags): player name -> status text.
+let LIVE = new Map(), LIVE_OUT = new Map(); // LIVE_OUT: ESPN team id -> names ruled out
+async function loadInjuries() {
+  const j = await getJson(`${SITE}injuries`); const m = new Map(), o = new Map();
+  for (const t of (j && j.injuries) || []) for (const x of t.injuries || []) if (x.athlete && x.status) { m.set(x.athlete.displayName, x.status); if (OUT.test(x.status)) o.set(String(t.id), (o.get(String(t.id)) || []).concat(x.athlete.displayName)); }
+  LIVE = m; LIVE_OUT = o;
+}
+const POS = { pg: 'point guard', sg: 'shooting guard', sf: 'small forward', pf: 'power forward', c: 'centre' };
+
 async function projected(teamId) {
   const j = await getJson(`${SITE}teams/${teamId}/depthcharts`);
   const pos = j && j.depthchart && j.depthchart[0] && j.depthchart[0].positions; if (!pos) return null;
-  const used = new Set(), five = [], notes = [];
+  const used = new Set(), five = [], notes = [], pend = [];
   for (const k of ['pg', 'sg', 'sf', 'pf', 'c']) {
-    const list = ((pos[k] && pos[k].athletes) || []).map((a) => ({ name: a.displayName, st: (a.injuries && a.injuries[0] && a.injuries[0].status) || '' }));
+    const list = ((pos[k] && pos[k].athletes) || []).map((a) => ({ name: a.displayName, st: LIVE.get(a.displayName) || (a.injuries && a.injuries[0] && a.injuries[0].status) || '' }));
     const first = list[0]; let pick = list.find((a) => !used.has(a.name) && !OUT.test(a.st));
-    if (!pick) continue;
-    if (first && first.name !== pick.name && OUT.test(first.st)) notes.push(`${pick.name} in for ${first.name} (out)`);
-    used.add(pick.name); five.push(pick.name + (Q.test(pick.st) ? ' (Q)' : ''));
+    if (!pick) { pend.push(`${POS[k]}: every listed player is out, so the spot is pending`); continue; }
+    if (first && first.name !== pick.name && OUT.test(first.st)) notes.push(`${pick.name} in for ${first.name} (${first.st.toLowerCase()}); next healthy ${POS[k]} on the depth chart`);
+    used.add(pick.name); const q = Q.test(pick.st);
+    five.push(pick.name + (q ? ' (Q)' : ''));
+    // A questionable / doubtful starter stays in, with the player who takes his place named if he sits.
+    if (q) { const alt = list.find((a) => a.name !== pick.name && !used.has(a.name) && !OUT.test(a.st) && !Q.test(a.st)); pend.push(alt ? `${pick.name} is ${pick.st.toLowerCase()}; if he sits, ${alt.name} is next at ${POS[k]} on the depth chart` : `${pick.name} is ${pick.st.toLowerCase()}; no healthy backup is listed at ${POS[k]}, so his spot is pending`); }
   }
-  return five.length ? { five, notes, at: j.timestamp } : null;
+  return five.length ? { five, notes, pend, at: j.timestamp } : null;
 }
 
 (async () => {
@@ -44,6 +56,7 @@ async function projected(teamId) {
   const games = read('games.json').filter((g) => days.has(g.date)); if (!games.length) { console.log('lineups: no NBA games today or tomorrow'); return; }
   // ESPN events for those days (US dates: yesterday to tomorrow covers both Sydney days)
   const evs = (await Promise.all([-1, 0, 1].map((d) => getJson(`${SITE}scoreboard?dates=${ymd(now + d * 86400000)}`)))).flatMap((j) => (j && j.events) || []);
+  await loadInjuries();
   const inj = new Map(); read('troster.json').filter((t) => t.sp === 'nba').forEach((t) => inj.set(t.code, (t.inj || []).filter((i) => OUT.test(i[3] || '')).map((i) => i[1])));
   const rows = [], done = new Set(); let conf = 0, proj = 0;
   for (const g of games) {
@@ -54,14 +67,14 @@ async function projected(teamId) {
     if (state !== 'pre') { const s = await getJson(`${SITE}summary?event=${e.id}`); box = s && s.boxscore && s.boxscore.players; }
     for (const side of ['away', 'home']) {
       const c = comp.competitors.find((y) => y.homeAway === side), t = code(c.team.abbreviation);
-      const outList = (inj.get(t) || []);
+      const outList = LIVE_OUT.size ? (LIVE_OUT.get(String(c.team.id)) || []) : (inj.get(t) || []); // live feed first; the saved roster list only if the feed failed
       let row = null;
       const bt = box && box.find((p) => p.team.id === String(c.team.id));
       const st = bt && bt.statistics[0] && bt.statistics[0].athletes.filter((a) => a.starter).map((a) => a.athlete.displayName);
       if (st && st.length === 5) { row = { status: 'Confirmed', starters: st.join(' · '), source: 'Actual starters (ESPN box score).', change: 'Confirmed at tip-off.' }; conf++; }
       else {
         const p = await projected(c.team.id);
-        if (p) { row = { status: 'Projected', starters: p.five.join(' · '), source: 'ESPN depth chart' + (p.notes.length ? ': ' + p.notes.join('; ') : '') + '.', change: 'Projected from the depth chart (updated as players return or get hurt); the final five is confirmed at tip-off.' }; proj++; }
+        if (p) { row = { status: 'Projected', starters: p.five.join(' · '), source: 'ESPN depth chart' + (p.notes.length ? ': ' + p.notes.join('; ') : '') + '.', change: (p.pend.length ? 'Pending: ' + p.pend.join('. ') + '. ' : '') + 'Projected from the depth chart and the live injury report; the final five is confirmed at tip-off.' }; proj++; }
       }
       if (!row) continue;
       rows.push({ key: `${g.id}-${t}`, game: g.id, team: t, side: side === 'away' ? 'Away' : 'Home', ...row, out: outList.join('; ') || 'None listed', checked: checkedAt() });

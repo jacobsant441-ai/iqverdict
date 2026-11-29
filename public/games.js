@@ -1200,6 +1200,24 @@
     return { T, lg, rk, n: T.length, pct };
   };
   // One team's court for one mode: map, summary line and zone table.
+  // Same table from each team's last five games (gzones.json, one row per defending team per game). A team's offence is what its opponents allowed it.
+  const zoneTable5 = (off) => {
+    const G = rows('gzones'); if (!G.length) return null;
+    const teams = [...new Set(G.map((r) => r.team))], T = [];
+    teams.forEach((tm) => {
+      const gs = G.filter((r) => (off ? r.opp : r.team) === tm).sort((x, y) => Number(y.ev) - Number(x.ev)).slice(0, 5); if (gs.length < 3) return;
+      const z = {}; gs.forEach((g) => ZONES.forEach(([k]) => { const v = g.z && g.z[k]; if (!v) return; const q = z[k] || (z[k] = [0, 0]); q[0] += v[0]; q[1] += v[1]; }));
+      T.push({ team: tm, n: gs.length, z });
+    });
+    if (T.length < 10) return null;
+    const pct = (z) => (z && z[0] ? z[1] / z[0] : null), lg = {}, rk = {};
+    ZONES.forEach(([k]) => {
+      const at = T.reduce((t, x) => t + ((x.z[k] && x.z[k][0]) || 0), 0), m = T.reduce((t, x) => t + ((x.z[k] && x.z[k][1]) || 0), 0); lg[k] = at ? m / at : null;
+      const order = T.filter((t) => pct(t.z[k]) != null).sort((x, y) => (off ? pct(y.z[k]) - pct(x.z[k]) : pct(x.z[k]) - pct(y.z[k])));
+      rk[k] = Object.fromEntries(order.map((t, i) => [t.team, i + 1]));
+    });
+    return { T, lg, rk, n: T.length, pct, last5: true };
+  };
   function zonePane(mode, Z, team, id, day) {
     const t = Z.T.find((x) => x.team === team); if (!t) return null;
     const off = mode === 'off', pane = el('div', null, 'dpane');
@@ -1211,35 +1229,80 @@
     const tb = el('table', null, 'dtbl'); const hr = el('tr'); ['Zone', off ? 'Scored' : 'Allowed', 'League', 'Shots', 'Rank'].forEach((h, j) => hr.append(el('th', h, j ? 'n' : ''))); tb.append(hr);
     order.forEach((z) => { const tr = el('tr'); const rkc = el('td', null, 'n'); rkc.append(el('span', '#' + z.r, 'drk ' + tier(z.r, Z.n))); tr.append(el('td', z.l), el('td', Math.round(z.p * 100) + '%', 'n'), el('td', Z.lg[z.k] != null ? Math.round(Z.lg[z.k] * 100) + '%' : '–', 'n'), el('td', (z.a / (t.n || 1)).toFixed(1), 'n'), rkc); tb.append(tr); });
     const w = el('div', null, 'scroll'); w.append(tb); pane.append(w);
-    pane.append(el('p', 'From every shot in ESPN play-by-play this season (' + t.n + ' games' + (off ? ', counted for the players now on the team' : '') + '). Small samples early in the season.', 'muted'));
-    if (!off) { const zg = zoneGame(team, id, day); if (zg) pane.append(zg); }
+    pane.append(el('p', Z.last5 ? 'From every shot in each team\'s last ' + t.n + ' games, ranked against the other teams\' last five. A small sample, so it swings quickly.' : 'From every shot in ESPN play-by-play this season (' + t.n + ' games' + (off ? ', counted for the players now on the team' : '') + '). Small samples early in the season.', 'muted'));
+    if (!off && !Z.last5) { const zg = zoneGame(team, id, day); if (zg) pane.append(zg); }
     return pane;
   }
   // The Teams-tab court card: a Defence / Offence switch on top, and the team buttons underneath (both kept per game).
   const DCSEL = {};
+  // ---- Player shot zones against this game's defence (pbp player rows vs pbp team rows).
+  // For each side's busiest shooters: where his shots come from (share of his shots and shots a game in each zone), how he shoots there,
+  // and what the defence he faces allows in that zone against the league: FG% allowed, share of opponent shots taken there, and its rank.
+  function zoneMatch(id, ZD) {
+    const teams = String(id).split('-').filter((c) => ZD.T.some((t) => t.team === c)); if (teams.length < 2) return null;
+    const P = rows('pbp').filter((r) => r.k === 'p' && r.z); if (!P.length) return null;
+    const names = {}; rows('pgl').forEach((r) => { names[String(r.pid)] = r.player; });
+    const outs = new Set(); rows('lineups').filter((r) => r.game === id).forEach((r) => String(r.out || '').split(';').forEach((n) => outs.add(n.trim())));
+    const attOf = (z) => ZONES.reduce((a, [k]) => a + ((z && z[k] && z[k][0]) || 0), 0);
+    const lgAtt = ZONES.reduce((a, [k]) => a + ZD.T.reduce((t, x) => t + ((x.z && x.z[k] && x.z[k][0]) || 0), 0), 0);
+    const lgShare = {}; ZONES.forEach(([k]) => { lgShare[k] = ZD.T.reduce((t, x) => t + ((x.z && x.z[k] && x.z[k][0]) || 0), 0) / (lgAtt || 1); });
+    const pc = (v) => Math.round(v * 100) + '%', ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+    const card = el('div', null, 'card zmcard'); card.append(el('h2', 'Player shot zones vs this defence'));
+    card.append(el('p', 'Where each player takes his shots (share of his shots and shots a game), set against what the defence he faces allows from the same spot compared with the league. Green means that defence is softer there than most teams; red means tougher. "Allows" is their field goal % and the share of opponent shots taken from that zone, with the league figure in brackets.', 'muted'));
+    const tog = el('div', null, 'nblut'), panes = [];
+    teams.forEach((team, i) => {
+      const opp = teams[1 - i], D = ZD.T.find((t) => t.team === opp), dAtt = attOf(D.z);
+      const pane = el('div'); pane.hidden = i !== 0;
+      const mine = P.filter((r) => r.team === team && names[String(r.pid)] && !outs.has(names[String(r.pid)]) && attOf(r.z) >= 40)
+        .sort((a, b) => attOf(b.z) / (b.n || 1) - attOf(a.z) / (a.n || 1)).slice(0, 6);
+      pane.append(el('p', team + ' shooters against ' + opp + '\'s defence (this season, injured players left out).', 'muted'));
+      if (!mine.length) pane.append(el('p', 'No shot data yet.', 'plnone'));
+      mine.forEach((pl) => {
+        const tot = attOf(pl.z), n = pl.n || 1, box = el('div', null, 'dgame');
+        box.append(el('h3', names[String(pl.pid)] + ' · ' + (Math.round((tot / n) * 10) / 10) + ' shots a game', 'dgh'));
+        ZONES.map(([k, l]) => [k, l, ((pl.z[k] || [])[0] || 0) / tot]).filter((x) => x[2] >= 0.15).sort((a, b) => b[2] - a[2]).slice(0, 3).forEach(([k, l, share]) => {
+          const z = pl.z[k], fg = z[0] ? z[1] / z[0] : null, af = ZD.pct(D.z[k]), ash = dAtt ? ((D.z[k] || [])[0] || 0) / dAtt : null, soft = ZD.n + 1 - (ZD.rk[k][opp] || ZD.n);
+          const gap = af != null && ZD.lg[k] != null ? Math.round((af - ZD.lg[k]) * 100) : 0, cls = gap >= 2 ? 'g' : gap <= -2 ? 'r' : 'a';
+          const ln = el('p', null, 'zmline');
+          ln.append(el('b', l + ': ' + pc(share) + ' of his shots (' + (Math.round((z[0] / n) * 10) / 10) + ' a game' + (fg != null ? ', ' + pc(fg) + ' FG' : '') + ')'), document.createTextNode(' · ' + opp + ' allow '), el('span', af == null ? '–' : pc(af) + ' (' + pc(ZD.lg[k]) + ')', 'drk ' + cls), document.createTextNode(ash == null ? '' : ' and ' + pc(ash) + ' of opponent shots (' + pc(lgShare[k]) + ') · ' + ord(soft) + ' softest of ' + ZD.n));
+          box.append(ln);
+        });
+        pane.append(box);
+      });
+      panes.push(pane);
+      const b = el('button', null); b.type = 'button'; b.append(X.badge(team), document.createTextNode(team)); if (i === 0) b.classList.add('on');
+      b.addEventListener('click', (e) => { e.stopPropagation(); panes.forEach((q, j) => { q.hidden = j !== i; }); tog.querySelectorAll('button').forEach((c, j) => c.classList.toggle('on', j === i)); }); tog.append(b);
+      card.append(pane);
+    });
+    card.append(tog);
+    return card;
+  }
   function defCourt(id, day) {
     const ZD = zoneTable(); if (!ZD) return null;
-    const ZO = zoneTableOff();
+    const ZO = zoneTableOff(), ZD5 = zoneTable5(false), ZO5 = zoneTable5(true);
     const teams = String(id).split('-').filter((c) => ZD.T.some((t) => t.team === c)); if (!teams.length) return null;
-    const sel = DCSEL[id] || (DCSEL[id] = { mode: 'def', cur: 0 });
+    const sel = DCSEL[id] || (DCSEL[id] = { mode: 'def', cur: 0, per: 's' });
     const INTRO = { def: 'What each defence allows from every part of the court this season: opponents\' field goal % (rank of 30, #1 = toughest). Green is a strength, red is where they are weakest.', off: 'What each offence scores from every part of the court this season: the team\'s own field goal % (rank of 30, #1 = best). Green is a strength, red is where they struggle.' };
-    const card = el('div', null, 'card dcard'), h2 = el('h2', ''), intro = el('p', '', 'muted'), mt = el('div', null, 'nblut dmode'), tog = el('div', null, 'nblut'), panes = [];
+    const card = el('div', null, 'card dcard'), h2 = el('h2', ''), intro = el('p', '', 'muted'), mt = el('div', null, 'nblut dmode'), pt = el('div', null, 'nblut dmode'), tog = el('div', null, 'nblut'), panes = [];
     const show = () => {
-      panes.forEach((p) => { p.el.hidden = !(p.mode === sel.mode && p.i === sel.cur); });
+      panes.forEach((p) => { p.el.hidden = !(p.mode === sel.mode && p.i === sel.cur && p.per === sel.per); });
+      pt.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.p === sel.per));
       tog.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === sel.cur));
       mt.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === sel.mode));
-      h2.textContent = sel.mode === 'off' ? 'Offence by court zone' : 'Defence by court zone'; intro.textContent = INTRO[sel.mode];
+      h2.textContent = (sel.mode === 'off' ? 'Offence by court zone' : 'Defence by court zone') + (sel.per === '5' ? ' · last 5 games' : ''); intro.textContent = INTRO[sel.mode];
     };
     if (!ZO) sel.mode = 'def';
     card.append(h2, intro);
+    if (ZD5) { [['s', 'Season'], ['5', 'Last 5 games']].forEach(([m, l]) => { const b = el('button', l); b.type = 'button'; b.dataset.p = m; b.addEventListener('click', (e) => { e.stopPropagation(); sel.per = m; show(); }); pt.append(b); }); card.append(pt); } else sel.per = 's';
     if (ZO) { [['def', 'Defence'], ['off', 'Offence']].forEach(([m, l]) => { const b = el('button', l); b.type = 'button'; b.dataset.m = m; b.addEventListener('click', (e) => { e.stopPropagation(); sel.mode = m; show(); }); mt.append(b); }); card.append(mt); }
     teams.forEach((team, i) => {
-      [['def', ZD], ['off', ZO]].forEach(([m, Z]) => { if (!Z) return; const pn = zonePane(m, Z, team, id, day); if (pn) { panes.push({ el: pn, mode: m, i }); card.append(pn); } });
+      [['def', ZD, 's'], ['off', ZO, 's'], ['def', ZD5, '5'], ['off', ZO5, '5']].forEach(([m, Z, per]) => { if (!Z) return; const pn = zonePane(m, Z, team, id, day); if (pn) { panes.push({ el: pn, mode: m, i, per }); card.append(pn); } });
       const b = el('button', null); b.type = 'button'; b.append(X.badge(team), document.createTextNode(team)); b.addEventListener('click', (e) => { e.stopPropagation(); sel.cur = i; show(); }); tog.append(b);
     });
     if (sel.cur >= teams.length) sel.cur = 0;
     card.append(tog); show();
-    return card;
+    const zm = zoneMatch(id, ZD); if (!zm) return card;
+    const wrap = el('div'); wrap.append(card, zm); return wrap;
   }
 
   // ---- Shot-zone fit for a player prop (NBA, over side). Where on the court does he shoot well, and does the defence he faces

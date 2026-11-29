@@ -101,8 +101,11 @@ jobs:
           retry node scripts/fetch-boxes.js "$(TZ=Australia/Sydney date -d '2 days ago' +%Y%m%d)"
           retry node scripts/fetch-boxes.js "$(TZ=Australia/Sydney date -d yesterday +%Y%m%d)"
           node scripts/fetch-soc-boxes.js || echo "::warning::soccer box scores failed"
+          node scripts/fetch-team-style.js || echo "::warning::football team style failed"
           # starting lineups: ESPN depth charts before tip, actual starters once the game is on
           node scripts/fetch-lineups.js || echo "::warning::lineups failed"
+          node scripts/fetch-pbp.js || echo "::warning::play-by-play shot zones failed"
+          node scripts/fetch-nba-ratings.js || echo "::warning::NBA ratings failed"
           node scripts/fetch-game-zones.js || echo "::warning::per-game defence zones failed"
       - name: Commit changed data
         id: commit

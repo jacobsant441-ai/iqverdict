@@ -52,19 +52,22 @@ async function meetings(H, A) {
 async function xiOf(team, events) {
   // events: lastFiveGames entries, oldest first.
   const sums = await pool(events, 3, (e) => getJson(SUM + e.id));
-  const starts = {};
+  const starts = {}, pool5 = {};
   let pick = null;
   for (let i = events.length - 1; i >= 0; i--) {
     const s = sums[i], e = events[i]; if (!s) continue;
     const ro = (s.rosters || []).find((r) => r.team && r.team.id === String(team.id)); if (!ro || !(ro.roster || []).length) continue;
     ro.roster.filter((p) => p.starter).forEach((p) => { starts[p.athlete.id] = (starts[p.athlete.id] || 0) + 1; });
+    // Everyone who played in these games (cands: used to name a replacement when a starter is out).
+    ro.roster.filter((p) => p.starter || p.subbedIn).forEach((p) => { const q = pool5[p.athlete.id] || (pool5[p.athlete.id] = { n: 0, st: 0, nm: p.athlete.displayName, pos: (p.position && p.position.abbreviation) || '', j: p.jersey || '' }); q.n++; if (p.starter) q.st++; });
     if (!pick && !CUP.test(e.leagueName || '')) pick = { ro, e };
   }
   if (!pick) return null;
   const players = pick.ro.roster.filter((p) => p.starter).sort((a, b) => (a.formationPlace || 99) - (b.formationPlace || 99))
     .map((p) => [String(p.athlete.id), p.athlete.displayName, (p.position && p.position.abbreviation) || '', p.jersey || '', Number(p.formationPlace) || 0, starts[p.athlete.id] || 0]);
   const opp = pick.e.opponent && pick.e.opponent.displayName;
-  return { formation: pick.ro.formation || '', from: `${longDate(pick.e.gameDate)} ${pick.e.atVs === '@' ? 'at' : 'vs'} ${opp} (${(pick.e.leagueName || '').replace(/^\d{4}-\d{2} /, '')})`, players };
+  const cands = Object.entries(pool5).map(([id, q]) => [id, q.nm, q.pos, q.j, q.st, q.n]).sort((a, b) => b[4] - a[4] || b[5] - a[5]);
+  return { cands, formation: pick.ro.formation || '', from: `${longDate(pick.e.gameDate)} ${pick.e.atVs === '@' ? 'at' : 'vs'} ${opp} (${(pick.e.leagueName || '').replace(/^\d{4}-\d{2} /, '')})`, players };
 }
 
 const SLUG = { 'Premier League': 'eng.1', 'La Liga': 'esp.1' };
