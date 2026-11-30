@@ -275,8 +275,12 @@ function boxVal(pid, stat, gid) {
 }
 
 // ---------- side
+let sideKeep = { game: null, day: null, pl: [0, 0], gl: [0, 0] };
 function renderSide() {
-  const side = document.getElementById('side'); side.textContent = '';
+  const side = document.getElementById('side');
+  { const op = side.querySelector('.plist'), og = side.querySelector('.glist'); if (op) sideKeep.pl = [op.scrollTop, op.scrollLeft]; if (og) sideKeep.gl = [og.scrollTop, og.scrollLeft]; }
+  const keepGame = sideKeep.game === S.game && sideKeep.day === S.day; sideKeep.game = S.game; sideKeep.day = S.day;
+  side.textContent = '';
   const tl = todayLabel(), tm = dayLabel(1);
   const days = [0, 1, 2, 3, 4, 5, 6].map(dayLabel);
   const chips = h('div', 'chips');
@@ -318,7 +322,9 @@ function renderSide() {
   });
   if (fallback) pl.prepend(h('div', 'note', 'No bookmaker lines for this game yet. Showing players.'));
   if (!list.length) pl.append(h('div', 'note', 'No players for ' + (STATS[S.stat] || S.stat) + '.'));
-  add(side, chips, q, gl, pl);
+  if (S.view === 'team' && !S.q) add(side, chips, q, gl); else add(side, chips, q, gl, pl);
+  if (keepGame) { pl.scrollTop = sideKeep.pl[0]; pl.scrollLeft = sideKeep.pl[1]; }
+  gl.scrollTop = sideKeep.gl[0]; gl.scrollLeft = sideKeep.gl[1];
 }
 function avatar(pid, name) {
   const a = h('div', 'av'); const hs = G.hs.get(String(pid));
