@@ -182,13 +182,13 @@ const FORCE = process.argv.includes('--force');
   // ---- UFC: fight winner and total rounds (Australian books; the Betfair exchange is left out because its prices are
   // before commission). Method of victory (KO / submission / decision) isn't offered through The Odds API.
   // Our chance for each fighter = 70% market (these live prices, margin removed) + 30% record model (ufcfights a_model);
-  // scripts/ufc-reprice.js then writes the same numbers back into the fight cards. Looks up to 7 days ahead
-  // (fight week), 2 credits a run, only when a card is coming up.
+  // scripts/ufc-reprice.js then writes the same numbers back into the fight cards. Looks up to 3 days ahead
+  // (fight days only), 2 credits a run, only when a card is coming up.
   const ufc = read('ufcfights.json').filter((f) => f.status !== 'Final' && f.a && f.b);
   if (ufc.length) {
     const evl = await get(`${API}mma_mixed_martial_arts/events?apiKey=${KEY}&dateFormat=iso`);
-    const soon = (evl || []).filter((e) => { const t = new Date(e.commence_time).getTime(); return t > Date.now() - 2 * 3600000 && t < Date.now() + 7 * 86400000; });
-    if (!soon.length) console.log('mma: no fights in the next 7 days, skipped (0 credits)');
+    const soon = (evl || []).filter((e) => { const t = new Date(e.commence_time).getTime(); return t > Date.now() - 2 * 3600000 && t < Date.now() + 3 * 86400000; });
+    if (!soon.length) console.log('mma: no card in the next 3 days, skipped (0 credits)');
     else {
       const evs = (await odds('mma_mixed_martial_arts', 'h2h,totals')).map((e) => ({ ...e, bookmakers: (e.bookmakers || []).filter((b) => !/betfair_ex/.test(b.key)) }));
       const cutN = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\(c\)/g, '').replace(/[^a-z ]/g, ' ').trim().split(/\s+/).pop();

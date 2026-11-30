@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One bookmaker-prices run (The Odds API, paid plan: about 15,000 of the 20,000 monthly credits).
-#   am (~8:15 am Sydney): game prices for every sport (UFC: winner and total rounds in fight week, 2 credits), NBA alternate lines and every NBA player market for
+#   am (~8:15 am Sydney): game prices for every sport (UFC: winner and total rounds only in the 3 days before a card, 2 credits), NBA alternate lines and every NBA player market for
 #      today's games, NFL player markets for today and tomorrow
 #   pm (~8:15 pm Sydney): game prices again, plus alternate lines and every player market for tomorrow's NBA games
 # Then rates every line with our own models (prop-finder.js, nfl-prop-finder.js) and snapshots them into the
