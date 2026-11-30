@@ -776,17 +776,22 @@ function nflLog(pid) {
 }
 const nflVal = (x, stat) => { const d = NFL_STATS[stat] && NFL_STATS[stat][1]; if (!d) return null; const c = Array.isArray(d) ? d : [d]; let t = 0; for (const k of c) { if (!x.cols.includes(k)) return null; t += x.v[k]; } return t; };
 const nflTeam = (c) => G.nfltable.find((t) => t.team === c);
-function barChart(items, line, nextOpp, nextLabel) {
-  const hitsB = [];
+function barChart(items, line, nextOpp, nextLabel, opts) {
+  const hitsB = [], barR = [];
   const NS = 'http://www.w3.org/2000/svg'; const n = items.length, SW = 48, BW = 44, SL = 52, H = 260, TOP = 16, BASE = TOP + H; const slots = Math.max(n + 1, 18); const W = SL + slots * SW + 20;
   const mx = Math.max(line * 1.15, ...items.map((i) => i.v), 1) * 1.12; const Y = (v) => BASE - (v / mx) * H;
   const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', `0 0 ${W} ${BASE + 62}`); sv.style.minWidth = Math.min(W, SL + slots * 30 + 20) + 'px';
   const E = (t, a, tx) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; sv.append(e); return e; };
   [0, 0.5, 1].forEach((f) => { const gv = Math.round(mx * f * 0.9); E('line', { x1: SL - 10, x2: W - 10, y1: Y(gv), y2: Y(gv), stroke: '#23262c' }); E('text', { x: 4, y: Y(gv) + 4, fill: '#8b9098', 'font-size': 13 }, gv); });
   const lg = (c) => (isNfl() || isFb() ? window.TEAM_LOGOS && TEAM_LOGOS[c] : window.NBA_LOGOS && NBA_LOGOS[c]);
-  items.forEach((x, i) => { const bx0 = SL + i * SW + (SW - BW) / 2; if (x.tip) hitsB.push([bx0, x.tip]); const bx = SL + i * SW + (SW - BW) / 2, by = Y(x.v); E('rect', { x: bx, y: by, width: BW, height: Math.max(BASE - by, 3), rx: 4, fill: x.v > line ? '#2fd16b' : '#ff5a5f' }); E('text', { x: bx + BW / 2, y: x.v > mx * 0.12 ? by + 17 : by - 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 15, 'font-weight': 700 }, x.v); if (lg(x.opp)) E('image', { href: lg(x.opp), x: bx + 7, y: BASE + 8, width: 26, height: 26 }); else E('text', { x: bx + BW / 2, y: BASE + 26, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 12 }, x.opp); E('text', { x: bx + BW / 2, y: BASE + 48, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 12 }, dshort(x.date)); });
+  items.forEach((x, i) => { const bx0 = SL + i * SW + (SW - BW) / 2; if (x.tip) hitsB.push([bx0, x.tip]); const bx = SL + i * SW + (SW - BW) / 2, by = Y(x.v); barR.push([E('rect', { x: bx, y: by, width: BW, height: Math.max(BASE - by, 3), rx: 4, fill: x.v > line ? '#2fd16b' : '#ff5a5f' }), x.v]); E('text', { x: bx + BW / 2, y: x.v > mx * 0.12 ? by + 17 : by - 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 15, 'font-weight': 700 }, x.v); if (lg(x.opp)) E('image', { href: lg(x.opp), x: bx + 7, y: BASE + 8, width: 26, height: 26 }); else E('text', { x: bx + BW / 2, y: BASE + 26, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 12 }, x.opp); E('text', { x: bx + BW / 2, y: BASE + 48, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 12 }, dshort(x.date)); });
   hitsB.forEach(([bx2, tp]) => tipBind(E('rect', { x: bx2 - 2, y: TOP, width: BW + 4, height: H + 66, fill: 'transparent' }), tp)); const nx = SL + n * SW + (SW - BW) / 2; E('rect', { x: nx, y: Y(line) - 8, width: BW, height: BASE - Y(line) + 8, rx: 4, fill: 'none', stroke: '#8b9098', 'stroke-dasharray': '4 3' }); E('text', { x: nx + BW / 2, y: Y(line) + 16, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 15, 'font-weight': 700 }, '?'); if (lg(nextOpp)) E('image', { href: lg(nextOpp), x: nx + 7, y: BASE + 8, width: 26, height: 26 }); E('text', { x: nx + BW / 2, y: BASE + 48, 'text-anchor': 'middle', fill: '#8b9098', 'font-size': 12 }, nextLabel);
-  E('line', { x1: SL - 10, x2: W - 10, y1: Y(line), y2: Y(line), stroke: '#f0a429', 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }); E('rect', { x: 2, y: Y(line) - 10, width: 44, height: 20, rx: 5, fill: '#2a220f', stroke: '#f0a429' }); E('text', { x: 24, y: Y(line) + 4, 'text-anchor': 'middle', fill: '#f0a429', 'font-size': 12, 'font-weight': 700 }, line);
+  const lnEl = E('line', { x1: SL - 10, x2: W - 10, y1: Y(line), y2: Y(line), stroke: '#f0a429', 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }); const lbR = E('rect', { x: 2, y: Y(line) - 10, width: 44, height: 20, rx: 5, fill: '#2a220f', stroke: '#f0a429' }); const lbT = E('text', { x: 24, y: Y(line) + 4, 'text-anchor': 'middle', fill: '#f0a429', 'font-size': 12, 'font-weight': 700 }, line);
+  if (opts) {
+    const hd = E('rect', { x: 0, y: Y(line) - 16, width: W, height: 32, fill: 'transparent' }); hd.style.cursor = 'ns-resize'; hd.style.touchAction = 'none'; const vbH = BASE + 62; let cur = line;
+    const apply = (v) => { cur = v; const yy = Y(v); lnEl.setAttribute('y1', yy); lnEl.setAttribute('y2', yy); lbR.setAttribute('y', yy - 10); lbT.setAttribute('y', yy + 4); lbT.textContent = v; hd.setAttribute('y', yy - 16); barR.forEach(([r, v1]) => r.setAttribute('fill', v1 > v ? '#2fd16b' : '#ff5a5f')); if (opts.onMove) opts.onMove(v); };
+    hd.addEventListener('pointerdown', (ev) => { ev.preventDefault(); try { hd.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic event */ } const mv = (e2) => { const r = sv.getBoundingClientRect(); const y = (e2.clientY - r.top) * (vbH / r.height); let v = Math.round(((BASE - y) / H) * mx * 2) / 2; v = Math.max(0.5, Math.min(v, Math.floor(mx * 2) / 2)); if (v !== cur) apply(v); }; const up = () => { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); if (opts.onEnd) opts.onEnd(cur); }; hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up); });
+  }
   const w = h('div', 'chart'); w.append(sv); return w;
 }
 const NF0 = () => ({ season: 'all', venue: 'all', res: 'all', def: 'all', gm: 'all', vs: false, sp: false, l5: true });
@@ -798,7 +803,7 @@ function renderNflPlayers(m, g) {
   const row = nflRow(S.pid); if (!row) { m.append(h('div', 'empty', 'Pick a player on the left.')); return; }
   const pr = propOf(S.pid, S.stat); const log = nflLog(S.pid).filter((x) => nflVal(x, S.stat) != null); const opp = pr ? pr.opp : (row.team === g.home ? g.away : g.home);
   const seasons = [...new Set(log.map((x) => x.season))].sort().reverse(); const sn = seasons[0] || ''; const cur = log.filter((x) => x.season === sn);
-  const avgv = cur.length ? cur.reduce((t, x) => t + nflVal(x, S.stat), 0) / cur.length : 0; const line = pr ? pr.line : Math.max(0.5, Math.round(avgv * 2) / 2);
+  const avgv = cur.length ? cur.reduce((t, x) => t + nflVal(x, S.stat), 0) / cur.length : 0; const baseLine = pr ? pr.line : Math.max(0.5, Math.round(avgv * 2) / 2); const ckey = S.sport + '|' + S.pid + '|' + S.stat; const line = S.cl[ckey] != null ? S.cl[ckey] : baseLine;
   const margin = (x) => { const a = String(x.score).split('-').map(Number); return Math.abs((a[0] || 0) - (a[1] || 0)); };
   const pass = (x) => {
     if (F.vs && x.opp !== opp) return false;
@@ -819,15 +824,15 @@ function renderNflPlayers(m, g) {
   const rb = h('button', 'wb', 'Reset filters'); rb.onclick = () => { S.nf = NF0(); S.nwin = 10; render(); }; fp.append(rb);
   const head = h('div', 'card ph'); const who = h('div', 'who'); const nm = h('div');
   add(nm, h('div', 'nm', row.player), add(h('div', 'sub'), logo(row.team, 's'), h('span', null, (row.pos || '') + ' · ' + row.team + (row.team === g.home ? ' vs ' : ' @ ') + opp + (row.status && !/^Active/i.test(row.status) ? ' · ' + row.status : ''))));
-  add(nm, add(h('div', 'lineb'), h('span', null, line + ' ' + NFL_STATS[S.stat][0]), pr ? h('span', pr.side === 'under' ? 'r' : 'g', (pr.side === 'under' ? 'U ' : 'O ') + pr.price) : h('span', 'a', 'Estimated from season average'), pr ? h('span', 'm', pr.book || '') : null));
+  add(nm, add(h('div', 'lineb'), h('span', null, line + ' ' + NFL_STATS[S.stat][0]), (pr && line === baseLine) ? h('span', pr.side === 'under' ? 'r' : 'g', (pr.side === 'under' ? 'U ' : 'O ') + pr.price) : h('span', 'a', line !== baseLine ? 'Your line (' + (pr ? 'book ' : 'typical ') + baseLine + ')' : 'Estimated from season average'), (pr && line === baseLine) ? h('span', 'm', pr.book || '') : null));
   nm.append(profLink(row.pid)); add(who, avatar(row.pid, row.player), nm); head.append(who);
   const kv = (l, v, c) => add(h('div', 'kv'), h('small', null, l), h('b', c || '', v));
-  head.append(add(h('div', 'kv'), h('small', null, 'Hit rate'), h('b', hitCls(hp), hp + '% (' + over + '/' + win.length + ')')));
+  const hitB = h('b', hitCls(hp), hp + '% (' + over + '/' + win.length + ')'); head.append(add(h('div', 'kv'), h('small', null, 'Hit rate'), hitB));
   add(head, kv('Avg', fix(avgv)), kv('GP', cur.length), kv('Season', sn || '-'));
   const w = h('div', 'win'); const fbtn = h('button', 'fbtn' + (S.nfo ? ' on' : ''), 'Filters' + (nAct ? ' (' + nAct + ')' : '') + (S.nfo ? ' ▴' : ' ▾')); fbtn.onclick = () => { S.nfo = !S.nfo; render(); };
   add(w, h('span', 'note', (S.nwin ? 'L' + S.nwin : 'Max') + ' · ' + win.length + ' games'), fbtn); head.append(w); if (S.nfo) head.append(fp); m.append(head);
-  const cc = h('div', 'card'); add(cc, add(h('h3', null, NFL_STATS[S.stat][0] + ' by game'), h('small', null, 'Showing ' + win.length + ' of ' + log.length + ' games · green = over ' + line)));
-  cc.append(barChart(win.slice().reverse().map((x) => ({ v: nflVal(x, S.stat), opp: x.opp, date: x.date, tip: gameTip('nfl', x, S.pid, S.stat, NFL_STATS[S.stat][0], (q) => nflVal(q, S.stat), line) })), line, opp, 'Next')); m.append(cc);
+  const cc = h('div', 'card'); add(cc, add(h('h3', null, NFL_STATS[S.stat][0] + ' by game'), h('small', null, 'Showing ' + win.length + ' of ' + log.length + ' games \u00b7 drag the dashed line to change it')));
+  cc.append(barChart(win.slice().reverse().map((x) => ({ v: nflVal(x, S.stat), opp: x.opp, date: x.date, tip: gameTip('nfl', x, S.pid, S.stat, NFL_STATS[S.stat][0], (q) => nflVal(q, S.stat), line) })), line, opp, 'Next', { onMove: (v) => { const o2 = win.filter((x) => nflVal(x, S.stat) > v).length, p2 = win.length ? Math.round((100 * o2) / win.length) : 0; hitB.textContent = p2 + '% (' + o2 + '/' + win.length + ')'; hitB.className = hitCls(p2); }, onEnd: (v) => { S.cl[ckey] = v; render(); } })); if (S.cl[ckey] != null && S.cl[ckey] !== baseLine) { const rl = h('button', 'wb', 'Reset line'); rl.onclick = () => { delete S.cl[ckey]; render(); }; cc.querySelector('small').append(' \u00b7 ', rl); } m.append(cc);
   const tag = (v) => h('span', 'tag ' + (v > line ? 'tg' : v < line ? 'tr' : 'ta'), (v > line ? 'Over ' : v < line ? 'Under ' : 'Push ') + v);
   const oppCell = (x) => { const op = h('td'); op.style.display = 'flex'; op.style.alignItems = 'center'; op.style.gap = '8px'; add(op, h('span', 'm', x.ha === 'H' ? 'vs' : '@'), logo(x.opp, 's'), h('span', null, x.opp)); return op; };
   if (F.l5) { const l5 = h('div', 'card'); add(l5, add(h('h3', null, 'Last 5 games'), h('small', null, NFL_STATS[S.stat][0] + ' vs ' + line))); const tb = h('table'); tb.innerHTML = '<tr><th>Date</th><th>Opponent</th><th>Result</th><th class="n">' + NFL_STATS[S.stat][0] + '</th></tr>';
@@ -858,7 +863,7 @@ function renderFbPlayers(m, g) {
   const row = socRow(S.pid); if (!row) { m.append(h('div', 'empty', 'Pick a player on the left.')); return; }
   const pr = propOf(S.pid, S.stat); const log = socLog(S.pid).filter((x) => socVal(x, S.stat) != null); const opp = pr ? pr.opp : (row.team === g.home ? g.away : g.home);
   const seasons = [...new Set(log.map((x) => x.season))].sort().reverse(); const sn = seasons[0] || ''; const cur = log.filter((x) => x.season === sn);
-  const avgv = cur.length ? cur.reduce((t, x) => t + socVal(x, S.stat), 0) / cur.length : 0; const line = SOC_LINE[S.stat] != null ? SOC_LINE[S.stat] : Math.max(0.5, Math.round(avgv * 2) / 2);
+  const avgv = cur.length ? cur.reduce((t, x) => t + socVal(x, S.stat), 0) / cur.length : 0; const baseLine = SOC_LINE[S.stat] != null ? SOC_LINE[S.stat] : Math.max(0.5, Math.round(avgv * 2) / 2); const ckey = S.sport + '|' + S.pid + '|' + S.stat; const line = S.cl[ckey] != null ? S.cl[ckey] : baseLine;
   const margin = (x) => { const a = String(x.score).split('-').map(Number); return Math.abs((a[0] || 0) - (a[1] || 0)); };
   const pass = (x) => {
     if (F.vs && x.opp !== opp) return false;
@@ -879,15 +884,15 @@ function renderFbPlayers(m, g) {
   const rb = h('button', 'wb', 'Reset filters'); rb.onclick = () => { S.sf = SF0(); S.swin = 10; render(); }; fp.append(rb);
   const head = h('div', 'card ph'); const who = h('div', 'who'); const nm = h('div');
   add(nm, h('div', 'nm', row.player), add(h('div', 'sub'), logo(row.team, 's'), h('span', null, (row.pos || '') + ' · ' + row.team + (row.team === g.home ? ' vs ' : ' @ ') + opp + (row.status && !/^Active/i.test(row.status) ? ' · ' + row.status : ''))));
-  add(nm, add(h('div', 'lineb'), h('span', null, line + ' ' + SOC_STATS[S.stat][0]), pr ? h('span', pr.side === 'under' ? 'r' : 'g', (pr.side === 'under' ? 'U ' : 'O ') + pr.price) : h('span', 'a', 'Typical line, no bookmaker price yet'), pr ? h('span', 'm', pr.book || '') : null));
+  add(nm, add(h('div', 'lineb'), h('span', null, line + ' ' + SOC_STATS[S.stat][0]), (pr && line === baseLine) ? h('span', pr.side === 'under' ? 'r' : 'g', (pr.side === 'under' ? 'U ' : 'O ') + pr.price) : h('span', 'a', line !== baseLine ? 'Your line (' + (pr ? 'book ' : 'typical ') + baseLine + ')' : 'Typical line, no bookmaker price yet'), (pr && line === baseLine) ? h('span', 'm', pr.book || '') : null));
   nm.append(profLink(row.pid)); add(who, avatar(row.pid, row.player), nm); head.append(who);
   const kv = (l, v, c) => add(h('div', 'kv'), h('small', null, l), h('b', c || '', v));
-  head.append(add(h('div', 'kv'), h('small', null, 'Hit rate'), h('b', hitCls(hp), hp + '% (' + over + '/' + win.length + ')')));
+  const hitB = h('b', hitCls(hp), hp + '% (' + over + '/' + win.length + ')'); head.append(add(h('div', 'kv'), h('small', null, 'Hit rate'), hitB));
   add(head, kv('Avg', fix(avgv)), kv('GP', cur.length), kv('Season', sn || '-'));
   const w = h('div', 'win'); const fbtn = h('button', 'fbtn' + (S.sfo ? ' on' : ''), 'Filters' + (nAct ? ' (' + nAct + ')' : '') + (S.sfo ? ' ▴' : ' ▾')); fbtn.onclick = () => { S.sfo = !S.sfo; render(); };
   add(w, h('span', 'note', (S.swin ? 'L' + S.swin : 'Max') + ' · ' + win.length + ' games'), fbtn); head.append(w); if (S.sfo) head.append(fp); m.append(head);
-  const cc = h('div', 'card'); add(cc, add(h('h3', null, SOC_STATS[S.stat][0] + ' by game'), h('small', null, 'Showing ' + win.length + ' of ' + log.length + ' games · green = over ' + line)));
-  cc.append(barChart(win.slice().reverse().map((x) => ({ v: socVal(x, S.stat), opp: x.opp, date: x.date, tip: gameTip('fb', x, S.pid, S.stat, SOC_STATS[S.stat][0], (q) => socVal(q, S.stat), line) })), line, opp, 'Next')); m.append(cc);
+  const cc = h('div', 'card'); add(cc, add(h('h3', null, SOC_STATS[S.stat][0] + ' by game'), h('small', null, 'Showing ' + win.length + ' of ' + log.length + ' games \u00b7 drag the dashed line to change it')));
+  cc.append(barChart(win.slice().reverse().map((x) => ({ v: socVal(x, S.stat), opp: x.opp, date: x.date, tip: gameTip('fb', x, S.pid, S.stat, SOC_STATS[S.stat][0], (q) => socVal(q, S.stat), line) })), line, opp, 'Next', { onMove: (v) => { const o2 = win.filter((x) => socVal(x, S.stat) > v).length, p2 = win.length ? Math.round((100 * o2) / win.length) : 0; hitB.textContent = p2 + '% (' + o2 + '/' + win.length + ')'; hitB.className = hitCls(p2); }, onEnd: (v) => { S.cl[ckey] = v; render(); } })); if (S.cl[ckey] != null && S.cl[ckey] !== baseLine) { const rl = h('button', 'wb', 'Reset line'); rl.onclick = () => { delete S.cl[ckey]; render(); }; cc.querySelector('small').append(' \u00b7 ', rl); } m.append(cc);
   const tag = (v) => h('span', 'tag ' + (v > line ? 'tg' : v < line ? 'tr' : 'ta'), (v > line ? 'Over ' : v < line ? 'Under ' : 'Push ') + v);
   const oppCell = (x) => { const op = h('td'); op.style.display = 'flex'; op.style.alignItems = 'center'; op.style.gap = '8px'; add(op, h('span', 'm', x.ha === 'H' ? 'vs' : '@'), logo(x.opp, 's'), h('span', null, x.opp)); return op; };
   if (F.l5) { const l5 = h('div', 'card'); add(l5, add(h('h3', null, 'Last 5 games'), h('small', null, SOC_STATS[S.stat][0] + ' vs ' + line))); const tb = h('table'); tb.innerHTML = '<tr><th>Date</th><th>Opponent</th><th>Result</th><th class="n">' + SOC_STATS[S.stat][0] + '</th></tr>';
@@ -1279,6 +1284,7 @@ async function load() {
   S.game = (withProps || gs[0] || {}).id; const hg = /#game=([A-Z]+-[A-Z]+)/.exec(location.hash); if (hg && gameRow(hg[1])) S.game = hg[1]; if ((S.sport === 'nfl' || S.sport === 'fb' || S.sport === 'ufc') && !hg) { setSport(S.sport); if (/#players/.test(location.hash)) { S.view = 'players'; render(); } else if (/#results/.test(location.hash)) { S.view = 'results'; render(); } } else { pickPlayer(); render(); }
   { const hi = /#info=(\w+)/.exec(location.hash); if (hi) { S.page = 'info'; S.info = hi[1]; render(); } }
   { const hp = /#profile=(\d+)/.exec(location.hash); if (hp) { S.page = 'profile'; S.pf = { pid: hp[1], sp: S.sport }; render(); } }
+  if (/#dragtest/.test(location.hash)) setTimeout(() => { const hd = [...document.querySelectorAll('.chart svg rect')].find((q) => q.style.cursor === 'ns-resize'); if (!hd) return; const r = hd.getBoundingClientRect(); const ev = (t, y) => new PointerEvent(t, { bubbles: true, clientX: r.left + 200, clientY: y, pointerId: 7 }); hd.dispatchEvent(ev('pointerdown', r.top + 16)); hd.dispatchEvent(ev('pointermove', r.top - 40)); hd.dispatchEvent(ev('pointerup', r.top - 40)); }, 1200);
   if (/#tip/.test(location.hash)) setTimeout(() => { const r = [...document.querySelectorAll('.chart svg rect')].filter((q) => q.getAttribute('fill') === 'transparent' && q.getAttribute('width') < 60); const t = r[Math.max(0, r.length - 3)]; if (t) t.dispatchEvent(new MouseEvent('mouseenter', { clientX: 560, clientY: 520 })); }, 800);
   let tick = 0; S.t0 = todayLabel();
   setInterval(async () => {
