@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
+html.gate body{visibility:hidden}
 :root{--bg:#000;--card:#111317;--card2:#171a1f;--line:#23262c;--fg:#f4f5f7;--mut:#8b9098;--green:#2fd16b;--red:#ff5a5f;--amber:#f0a429;--blue:#5aa9ff;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -213,11 +214,12 @@ const STATS = { PTS: 'Points', REB: 'Rebounds', AST: 'Assists', '3PM': 'Threes',
 const PLK = { date: 0, season: 1, team: 2, opp: 3, ha: 4, res: 5, score: 6, min: 7, pts: 8, reb: 9, ast: 10, tpm: 11, stl: 12, blk: 13, to: 14, fgm: 15, fga: 16, tpa: 17, ftm: 18, fta: 19, pf: 20 };
 const VAL = { PTS: (g) => g.pts, REB: (g) => g.reb, AST: (g) => g.ast, '3PM': (g) => g.tpm, PRA: (g) => g.pts + g.reb + g.ast, PR: (g) => g.pts + g.reb, PA: (g) => g.pts + g.ast, RA: (g) => g.reb + g.ast, STL: (g) => g.stl, BLK: (g) => g.blk, SB: (g) => g.stl + g.blk, '2PM': (g) => g.fgm - g.tpm, DD: (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((v) => v >= 10).length >= 2 ? 1 : 0 };
 const LIVEKEY = { PTS: 'points', REB: 'rebounds', AST: 'assists', STL: 'steals', BLK: 'blocks' };
-const G = { ufcf: [], ufce: [], ufcd: [], ufcp: null, odds: [], fx: [], socp: [], nflg: [], nflinfo: [], nflp: [], sched: [], troster: [], news: [], table: [], nfltable: [], tprof: [], games: [], teams: [], lineups: [], pgl: [], props: [], hs: new Map(), live: [], box: [] };
+const G = { user: null, ufcf: [], ufce: [], ufcd: [], ufcp: null, odds: [], fx: [], socp: [], nflg: [], nflinfo: [], nflp: [], sched: [], troster: [], news: [], table: [], nfltable: [], tprof: [], games: [], teams: [], lineups: [], pgl: [], props: [], hs: new Map(), live: [], box: [] };
 const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const add = (p, ...k) => { k.flat().forEach((c) => c != null && p.append(c)); return p; };
+if (window.HUBV) document.documentElement.classList.add('gate'); // hidden until we know the visitor is signed in
 let HV = window.HUBV || null; // set by the website build (versions of every data file, logo files and the cloud live-score address); absent on the Mac
 const J = (n) => fetch(HV ? '/data/' + n + '.json?v=' + (HV.data[n] || '') : '/data/' + n + '.json').then((r) => r.json()).catch(() => []);
 const dnum = (s) => { const m = /(\d+)\s+([A-Z][a-z]{2})/.exec(s || ''); return m ? new Date(2026, MON[m[2]], +m[1]).getTime() : 0; };
@@ -575,6 +577,7 @@ const MENU = [['games', 'Games'], ['injuries', 'Injuries'], ['news', 'News'], ['
 function renderMenu() {
   const mn = document.getElementById('menu'); mn.textContent = '';
   MENU.forEach(([k, t]) => { const b = h('button', S.page === k ? 'on' : '', t); if (k === 'injuries') b.append(h('small', null, G.troster.reduce((n, r) => n + (r.inj || []).filter((i) => i[3] === 'Out').length, 0) + ' out')); b.onclick = () => { S.page = k; mn.hidden = true; document.getElementById('burger').setAttribute('aria-expanded', 'false'); window.scrollTo(0, 0); render(); }; mn.append(b); });
+  if (G.user) { const so = h('button', null, 'Sign out'); so.append(h('small', null, G.user.name)); so.onclick = async () => { try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) { /* ignore */ } location.replace('/'); }; mn.append(so); }
   const a = h('a', null, 'Back to app'); a.href = '/'; mn.append(a);
 }
 document.getElementById('burger').onclick = () => { const mn = document.getElementById('menu'); mn.hidden = !mn.hidden; document.getElementById('burger').setAttribute('aria-expanded', String(!mn.hidden)); };
@@ -1271,7 +1274,16 @@ function renderResults(m, g) {
 }
 
 // ---------- boot
+async function checkAccount() {
+  if (!HV) return;
+  const open = () => document.documentElement.classList.remove('gate'); const t = setTimeout(open, 4000);
+  try { const r = await fetch('/api/me', { credentials: 'same-origin' }); const j = r.ok ? await r.json() : null; clearTimeout(t);
+    if (j && j.setup && !j.user) { location.replace('/?next=hub'); return; } // accounts are on and nobody is signed in: back to the front page
+    G.user = j && j.user ? j.user : null; } catch (e) { clearTimeout(t); }
+  open();
+}
 async function load() {
+  checkAccount();
   const [games, teams, lineups, pgl, props, hs, troster, news, table, nfltable, tprof, sched, nflg, nflinfo, nflp, hs2, hs3, fxs, socp, hs4, oddsR, ufcf, ufce, ufcd] = await Promise.all([J('games'), J('teams'), J('lineups'), J('pgl'), J('hubprops'), J('hs_nba'), J('troster'), J('news'), J('table'), J('nfltable'), J('tprof'), J('schedule'), J('nflgames'), J('nflinfo'), J('nflp'), J('hs_nfl'), J('hs_nfl2'), J('fixtures'), J('socp'), J('hs_soc'), J('odds'), J('ufcfights'), J('ufcevents'), J('ufcdetail')]);
   G.ufcf = Array.isArray(ufcf) ? ufcf : []; G.ufce = Array.isArray(ufce) ? ufce : []; G.ufcd = Array.isArray(ufcd) ? ufcd : []; G.odds = Array.isArray(oddsR) ? oddsR : []; G.fx = fxs || []; G.socp = socp || []; G.nflg = nflg; G.nflinfo = (nflinfo || []).map((x) => ({ ...x, matchup: typeof x.matchup === 'string' ? (() => { try { return JSON.parse(x.matchup.replace(/'/g, '"')); } catch (e) { return [x.matchup]; } })() : x.matchup })); G.nflp = nflp; [hs2, hs3, hs4].forEach((a) => (a || []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); }));
   G.sched = Array.isArray(sched) ? sched : [];

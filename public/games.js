@@ -623,7 +623,7 @@
   // Sign in button, or the member's name once signed in. Only the live site has the API; elsewhere nothing shows.
   const ACC = { user: null, ready: false, setup: false };
   const accJson = (url, body) => fetch(url, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json().then((j) => ({ ok: r.ok, j }))).catch(() => ({ ok: false, j: { error: 'No connection. Try again.' } }));
-  const accLoad = () => fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => { ACC.ready = true; ACC.setup = !!(j && j.setup); ACC.user = (j && j.user) || null; welcomeSync(); try { dash.draw('appbar'); } catch (e) { /* not drawn yet */ } }).catch(() => { ACC.ready = true; });
+  const accLoad = () => fetch('/api/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((j) => { ACC.ready = true; ACC.setup = !!(j && j.setup); ACC.user = (j && j.user) || null; welcomeSync(); if (ACC.user && /[?&]next=hub/.test(location.search)) { location.replace('/hub'); return; } try { dash.draw('appbar'); } catch (e) { /* not drawn yet */ } }).catch(() => { ACC.ready = true; });
   const accClose = () => { const s = document.querySelector('.accsheet'); if (s) s.remove(); };
   function accOpen(mode) {
     accClose();
@@ -650,7 +650,7 @@
         const res = tab === 'up' ? await accJson('/api/signup', { email: v('acc-email'), name: v('acc-name'), password: v('acc-pass'), invite: v('acc-invite') }) : await accJson('/api/login', { email: v('acc-email'), password: v('acc-pass') });
         go.disabled = false;
         if (!res.ok) { err.textContent = (res.j && res.j.error) || 'Something went wrong. Try again.'; return; }
-        ACC.user = res.j.user; accClose(); welcomeSync(); try { dash.draw('appbar'); } catch (e2) { /* ignore */ }
+        ACC.user = res.j.user; accClose(); welcomeSync(); try { dash.draw('appbar'); } catch (e2) { /* ignore */ } if (/[?&]next=hub/.test(location.search)) location.replace('/hub');
       };
     };
     draw(); card.append(x, el('h3', 'IQVerdict'), form); sh.append(card); document.body.append(sh);
@@ -663,7 +663,7 @@
     const x = el('button', '✕', 'pfx'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', accClose);
     const out = el('button', 'Sign out', 'accgo'); out.type = 'button';
     out.addEventListener('click', async () => { out.disabled = true; await accJson('/api/logout', {}); ACC.user = null; accClose(); welcomeSync(); try { dash.draw('appbar'); } catch (e) { /* ignore */ } });
-    card.append(x, el('h3', ACC.user.name), el('p', 'You are signed in.', 'muted'), out); sh.append(card); document.body.append(sh);
+    const hubA = el('a', 'Open the Hub', 'accgo'); hubA.href = '/hub'; hubA.style.cssText = 'display:block;text-align:center;text-decoration:none;margin-bottom:10px'; card.append(x, el('h3', ACC.user.name), el('p', 'You are signed in.', 'muted'), hubA, out); sh.append(card); document.body.append(sh);
   }
 
   // ---- Welcome page: what signed-out visitors see first when this site has accounts (a scrolling landing page).
