@@ -18,8 +18,14 @@ on:
     - cron: '35 10 * * *'
     - cron: '50 21 * * *'
     - cron: '35 22 * * *'
-    - cron: '13 4 * * *'    # 4:13 UTC = 3:13 pm Sydney (AEDT; 2:13 pm in AEST): build tomorrow's picks and stats.
-                            # GitHub usually starts scheduled runs 30-50 min late, so stats land around 4 pm.
+    # Picks and stats (ESPN only, free: no Odds API credits, and Actions minutes are free on a public repo).
+    # Main run 2:13 pm Sydney (AEDT; 1:13 pm in AEST) builds tomorrow's slate. GitHub usually starts runs 30-50 min late.
+    # The later runs fetch whatever the main run could not reach, and refresh injuries and lineups: 4 pm, 6 pm, 8 pm, and 5 am (today's slate).
+    - cron: '13 3 * * *'
+    - cron: '13 5 * * *'
+    - cron: '13 7 * * *'
+    - cron: '13 9 * * *'
+    - cron: '13 18 * * *'
   workflow_dispatch:
     inputs:
       job:
@@ -58,6 +64,8 @@ jobs:
         run: node scripts/fetch-gamelogs.js || echo "::warning::NBA game logs failed"
       - name: UFC fighters
         run: node scripts/fetch-ufc.js || echo "::warning::UFC fighters failed"
+      - name: UFC upcoming events and full cards (ESPN, free)
+        run: node scripts/fetch-ufc-schedule.js || echo "::warning::UFC schedule failed"
       - name: Champions League table, results and fixtures
         run: node scripts/fetch-ucl.js || echo "::warning::Champions League failed"
       - name: NFL and football players, team schedules
@@ -162,7 +170,7 @@ jobs:
     #  and on Wednesdays the coming NFL week. Morning (after the 6:17 am refresh): refreshes today's lines and injuries.
     # Lineups are "Projected" (last game's starters plus ESPN's injury list); no private data, no AI, no paid keys.
     needs: refresh
-    if: always() && !cancelled() && (github.event.schedule == '17 19 * * *' || github.event.schedule == '13 4 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'picks'))
+    if: always() && !cancelled() && (github.event.schedule == '17 19 * * *' || contains(fromJSON('["13 3 * * *","13 5 * * *","13 7 * * *","13 9 * * *","13 18 * * *"]'), github.event.schedule) || (github.event_name == 'workflow_dispatch' && github.event.inputs.job == 'picks'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -183,7 +191,7 @@ jobs:
         run: bash scripts/odds-branch.sh pull
       - name: Build picks and stats
         env:
-          MODE: ${{ github.event.schedule == '17 19 * * *' && 'morning' || 'evening' }}
+          MODE: ${{ (github.event.schedule == '17 19 * * *' || github.event.schedule == '13 18 * * *') && 'morning' || 'evening' }}
         run: |
           retry() { for i in 1 2 3; do "$@" && return 0; echo "attempt $i of $* failed"; sleep 20; done; return 1; }
           warn() { "$@" || echo "::warning::$* failed"; }
@@ -295,6 +303,8 @@ jobs:
         run: node scripts/fetch-news.js || echo "::warning::news fetch failed"
       - name: Bookmaker data (odds-data branch, into this build)
         run: bash scripts/odds-branch.sh pull
+      - name: Hub props file (small copy of the bookmaker props for the Hub page)
+        run: python3 scripts/build-hub.py || echo "::warning::Hub props failed"
       - run: node scripts/build-web.js
       - name: Publish to Cloudflare Pages (https://iqverdict.pages.dev, the only public address)
         if: env.CF_TOKEN != '' && env.CF_ACCOUNT != ''

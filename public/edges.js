@@ -106,7 +106,7 @@
     const blocks = res.games.filter((g) => g.edges.length);
     if (!blocks.length) { box.replaceChildren(el('p', res.key ? 'No standout players for ' + res.key + ' yet.' : 'No games coming up yet.', 'plnone')); return; }
     const out = [el('div', res.key, 'bbday')];
-    const SPN = { nba: 'NBA', fb: 'Football', nfl: 'NFL' };
+    const SPN = { nba: 'NBA', fb: 'Soccer', nfl: 'NFL' };
     blocks.forEach((g) => {
       const d = el('details'); d.open = blocks.length <= 3;
       const s = el('summary'); s.append(el('b', SPN[g.game.sp] + ' · ' + g.game.an + ' @ ' + g.game.hn + (g.game.time ? ' · ' + g.game.time : '')), el('span', ' ' + g.edges.length + (g.edges.length === 1 ? ' player' : ' players'), 'muted'));

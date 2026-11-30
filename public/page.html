@@ -13,7 +13,7 @@
 </div>
 <div class="hsgrid">
 <section class="hs" data-sp="nba"><header class="hsh"><span class="hsi" data-draw="hsicon" data-sp="nba"></span><div class="hst"><h2>NBA</h2><span class="hsc" data-draw="hscount" data-sp="nba" data-source="games schedule history">—</span></div><button type="button" class="hsgo" data-go-sp="nba" aria-label="Open NBA">Open <span aria-hidden="true">›</span></button></header><div class="hstrip" data-draw="hstrip" data-sp="nba" data-source="games schedule pred history final livegames"></div></section>
-<section class="hs" data-sp="fb"><header class="hsh"><span class="hsi" data-draw="hsicon" data-sp="fb"></span><div class="hst"><h2>Football</h2><span class="hsc" data-draw="hscount" data-sp="fb" data-source="fixtures schedule history">—</span></div><button type="button" class="hsgo" data-go-sp="fb" aria-label="Open Football">Open <span aria-hidden="true">›</span></button></header><div class="hstrip" data-draw="hstrip" data-sp="fb" data-source="fixtures schedule history livegames"></div></section>
+<section class="hs" data-sp="fb"><header class="hsh"><span class="hsi" data-draw="hsicon" data-sp="fb"></span><div class="hst"><h2>Soccer</h2><span class="hsc" data-draw="hscount" data-sp="fb" data-source="fixtures schedule history">—</span></div><button type="button" class="hsgo" data-go-sp="fb" aria-label="Open Soccer">Open <span aria-hidden="true">›</span></button></header><div class="hstrip" data-draw="hstrip" data-sp="fb" data-source="fixtures schedule history livegames"></div></section>
 <section class="hs" data-sp="nfl"><header class="hsh"><span class="hsi" data-draw="hsicon" data-sp="nfl"></span><div class="hst"><h2>NFL</h2><span class="hsc" data-draw="hscount" data-sp="nfl" data-source="nflgames schedule history">—</span></div><button type="button" class="hsgo" data-go-sp="nfl" aria-label="Open NFL">Open <span aria-hidden="true">›</span></button></header><div class="hstrip" data-draw="hstrip" data-sp="nfl" data-source="nflgames schedule history livegames"></div></section>
 <section class="hs" data-sp="ufc"><header class="hsh"><span class="hsi" data-draw="hsicon" data-sp="ufc"></span><div class="hst"><h2>UFC</h2><span class="hsc" data-draw="hscount" data-sp="ufc" data-source="ufcfights schedule history">—</span></div><button type="button" class="hsgo" data-go-sp="ufc" aria-label="Open UFC">Open <span aria-hidden="true">›</span></button></header><div class="hstrip" data-draw="hstrip" data-sp="ufc" data-source="ufcfights ufcevents schedule history livegames"></div></section>
 </div>
@@ -47,7 +47,7 @@
 <div class="view" id="view-fb" hidden>
 <div class="view" id="fbmain">
 <header class="hero fbhero">
-<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#fff" stroke-width="2"/><path d="M20 10l8 6-3 9h-10l-3-9z" fill="#1a1a1a"/><path d="M20 10V3M28 16l7-3M25 25l5 7M15 25l-5 7M12 16l-7-3" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg><span class="eyebrow">Football tracker · Premier League, La Liga and Champions League · AEDT</span></div>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#fff" stroke-width="2"/><path d="M20 10l8 6-3 9h-10l-3-9z" fill="#1a1a1a"/><path d="M20 10V3M28 16l7-3M25 25l5 7M15 25l-5 7M12 16l-7-3" stroke="#1a1a1a" stroke-width="1.6" fill="none"/></svg><span class="eyebrow">Soccer tracker · Premier League, La Liga and Champions League · AEDT</span></div>
 <h1>This round's fixtures, broken down</h1>
 <p class="muted">Win, draw and loss chances for every upcoming game. Each blends the bookmaker-style probability with my own form rating from the league table.</p>
 <div class="stats" id="fbstats" data-draw="fbstats" data-source="fixtures"></div>
@@ -68,7 +68,7 @@
 <div class="topbar"><button type="button" class="backbtn" id="bbback" aria-label="Back">‹ Back</button></div>
 <section class="card hcard" id="hpod"><h2>Stat of the day</h2><div data-draw="hpod" data-source="games pred fixtures nflgames odds props propfind propbook altlines troster history hs_nba hs_nfl hs_nfl2 pubprops pubalts"></div></section>
 <section class="card bb bbpage"><h2>Best stats</h2><div data-draw="bestall" data-source="games pred fixtures nflgames odds history props propfind propbook altlines troster hs_nba hs_nfl hs_nfl2 news pubprops pubalts"></div></section>
-<section class="card bb bbpage edge"><h2>Beat their average against this team</h2><p class="muted">Players who average well above their season numbers in past games against the team they face next. Needs at least 3 games (2 in football and NFL).</p><div data-draw="edgeopp" data-source="games fixtures nflgames pgl socp nflp history table"></div></section>
+<section class="card bb bbpage edge"><h2>Beat their average against this team</h2><p class="muted">Players who average well above their season numbers in past games against the team they face next. Needs at least 3 games (2 in soccer and NFL).</p><div data-draw="edgeopp" data-source="games fixtures nflgames pgl socp nflp history table"></div></section>
 <section class="card bb bbpage edge"><h2>Beat their average at this ground</h2><p class="muted">Same idea at the home ground of the game they are about to play.</p><div data-draw="edgeground" data-source="games fixtures nflgames pgl socp nflp history table"></div></section>
 </div>
 <div class="view" id="view-player" hidden>
@@ -156,7 +156,7 @@
 <p class="muted" id="rvhead" data-draw="rvhead" data-source="history">Every pick against the final result, across all sports.</p>
 <div class="rvboard" id="rvboard" data-draw="rvboard" data-source="history"></div>
 </header>
-<div class="lgbar" id="rvsp" role="group" aria-label="Sport"><button type="button" data-rs="all" class="on" aria-pressed="true">All sports</button><button type="button" data-rs="nba" style="--lg:#1d6fe0" aria-pressed="false"><i></i>NBA</button><button type="button" data-rs="fb" style="--lg:#8b3fd9" aria-pressed="false"><i></i>Football</button><button type="button" data-rs="nfl" style="--lg:#2c7be5" aria-pressed="false"><i></i>NFL</button><button type="button" data-rs="ufc" style="--lg:#d20a0a" aria-pressed="false"><i></i>UFC</button></div>
+<div class="lgbar" id="rvsp" role="group" aria-label="Sport"><button type="button" data-rs="all" class="on" aria-pressed="true">All sports</button><button type="button" data-rs="nba" style="--lg:#1d6fe0" aria-pressed="false"><i></i>NBA</button><button type="button" data-rs="fb" style="--lg:#8b3fd9" aria-pressed="false"><i></i>Soccer</button><button type="button" data-rs="nfl" style="--lg:#2c7be5" aria-pressed="false"><i></i>NFL</button><button type="button" data-rs="ufc" style="--lg:#d20a0a" aria-pressed="false"><i></i>UFC</button></div>
 <section class="sec" id="rvlist"><h2>Every pick, graded</h2><p class="muted">Tap a pick for the full game.</p><div data-draw="rvlist" data-source="history pidx hs_ufc archive"></div></section>
 
 <section class="card sec" id="rvrec"><h2>Our record</h2><p class="muted">Winner picks right, then side bets (totals, both teams to score, spreads). Pushes and coin tosses are not counted.</p><div class="scroll" data-draw="rvrec" data-source="history"></div></section>
@@ -258,7 +258,7 @@ const lnTxt = (sp, x) => { // front-card lines: spread and total only
   return '';
 };
 const gamesFor = (sp, day) => sp === 'nba' ? rows('games').filter((r) => nbaDay(r) === day) : sp === 'ufc' ? rows('ufcfights').filter((x) => normDay(x.date) === day) : sp === 'fb' ? rows('fixtures').filter((x) => fbDay(x) === day) : rows('nflgames').filter((x) => nflDay(x) === day);
-const SPN = { nba: 'NBA', fb: 'Football', nfl: 'NFL', ufc: 'UFC', nrl: 'NRL', afl: 'AFL' };
+const SPN = { nba: 'NBA', fb: 'Soccer', nfl: 'NFL', ufc: 'UFC', nrl: 'NRL', afl: 'AFL' };
 const schedFor = (sp, day) => rows('schedule').filter((h) => (h.sport || 'nba') === sp && normDay(h.date) === day && !gamesFor(sp, day).some((g) => g.id === h.id || (sp === 'fb' && norm(g.home).slice(0, 5) === norm(h.home_name).slice(0, 5))));
 const histFor = (sp, day) => rows('history').filter((h) => h.sport === sp && normDay(h.date) === day);
 const fl = (f) => (Array.isArray(f) ? f : typeof f === 'string' && f ? f.split(/\n|\s*\|\s*|(?<=\.)\s+(?=[A-Z])/).filter(Boolean) : []);
@@ -2351,7 +2351,7 @@ document.querySelectorAll('#fblg button').forEach((b) => b.addEventListener('cli
 // ---- review: every sport, graded with ticks and crosses
 let rvSp = 'all';
 const RV_SP = ['nba', 'fb', 'nfl', 'ufc'];
-const RV_N = { nba: 'NBA', fb: 'Football', nfl: 'NFL', ufc: 'UFC' };
+const RV_N = { nba: 'NBA', fb: 'Soccer', nfl: 'NFL', ufc: 'UFC' };
 const RV_C = { nba: '#1d6fe0', fb: '#8b3fd9', nfl: '#2c7be5', ufc: '#d20a0a' };
 const rvSports = () => RV_SP.filter((s) => rvSp === 'all' || s === rvSp);
 const rvRows = (day) => rows('history').filter((h) => RV_SP.includes(h.sport || 'nba') && (!day || normDay(h.date) === day));
@@ -2502,7 +2502,7 @@ dash.draw('rvrec', (box) => {
   rvSports().forEach((s) => line(RV_N[s] + ' winners', (h) => (h.sport || 'nba') === s));
   ['High', 'Medium', 'Low'].forEach((cf) => line(cf + ' confidence', (h) => rvSp === 'all' || h.sport === rvSp ? h.conf === cf : false));
   if (rvSp === 'all' || rvSp === 'nba' || rvSp === 'nfl' || rvSp === 'fb') line('Totals / over-under', (h) => rvSp === 'all' || h.sport === rvSp, 'total_hit');
-  if (rvSp === 'all' || rvSp === 'fb') line('Football main goals play', (h) => h.sport === 'fb', 'gp_hit');
+  if (rvSp === 'all' || rvSp === 'fb') line('Soccer main goals play', (h) => h.sport === 'fb', 'gp_hit');
   if (rvSp === 'all' || rvSp === 'fb') line('Both teams to score', (h) => h.sport === 'fb', 'btts_hit');
   if (rvSp === 'all' || rvSp === 'nfl') line('NFL spread picks', (h) => h.sport === 'nfl', 'spread_hit');
   t.append(th, tb); box.replaceChildren(t);
@@ -2532,7 +2532,7 @@ document.querySelectorAll('#rvsp button').forEach((b) => b.addEventListener('cli
 }));
 // ---- team pages: every NBA and NFL team and every football club
 const TM = { sp: 'nba', code: '', all: false, prev: null };
-const TM_SP = { nba: 'NBA', nfl: 'NFL', fb: 'Football' };
+const TM_SP = { nba: 'NBA', nfl: 'NFL', fb: 'Soccer' };
 const tmRow = (sp, code) => rows('tprof').find((t) => t.sp === sp && t.code === code);
 const tmCur = () => tmRow(TM.sp, TM.code);
 const tmLogo = (sp, code) => (sp === 'nba' ? badge(code) : bdX(code));
@@ -2634,7 +2634,7 @@ const tmDay = (iso) => { if (!iso) return ''; const d = new Date(iso.length <= 1
 const tmInjCls = (s) => (/out|reserve|suspen|pup/i.test(s) ? 'out' : /doubt|question|day-to-day|probable/i.test(s) ? 'q' : '');
 dash.draw('tminjnote', (p) => {
   const t = tmCur(); if (!t) { p.textContent = ''; return; }
-  p.textContent = t.sp === 'fb' ? "ESPN doesn't publish injury lists for football clubs, so this is the team news checked before the club's next match." : 'From ESPN, refreshed every evening. Tap a player for their page.';
+  p.textContent = t.sp === 'fb' ? "ESPN doesn't publish injury lists for soccer clubs, so this is the team news checked before the club's next match." : 'From ESPN, refreshed every evening. Tap a player for their page.';
 });
 dash.draw('tminj', (box) => {
   const t = tmNeed(box); if (!t) return;

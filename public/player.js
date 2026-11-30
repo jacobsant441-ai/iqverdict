@@ -500,7 +500,7 @@ dash.draw('valboard', (box) => {
   const pass = (r) => (VB.all ? r.our >= 55 && r.edge >= 2 : r.our >= 65 && r.edge >= 5);
   const list = rowsAll.filter((r) => (VB.sp === 'all' || r.sp === VB.sp) && pass(r)).sort((a, b) => b.edge - a.edge).slice(0, 30);
   const bar = el('div', null, 'vbbar');
-  [['all', 'All'], ['fb', 'Football'], ['nba', 'NBA'], ['nfl', 'NFL']].forEach(([k, l]) => { const n = rowsAll.filter((r) => (k === 'all' || r.sp === k) && pass(r)).length; const b = el('button', l + ' (' + n + ')', VB.sp === k ? 'on' : ''); b.type = 'button'; b.addEventListener('click', () => { VB.sp = k; dash.draw('valboard'); }); bar.append(b); });
+  [['all', 'All'], ['fb', 'Soccer'], ['nba', 'NBA'], ['nfl', 'NFL']].forEach(([k, l]) => { const n = rowsAll.filter((r) => (k === 'all' || r.sp === k) && pass(r)).length; const b = el('button', l + ' (' + n + ')', VB.sp === k ? 'on' : ''); b.type = 'button'; b.addEventListener('click', () => { VB.sp = k; dash.draw('valboard'); }); bar.append(b); });
   const tg = el('button', VB.all ? 'Strong edges only' : 'Show smaller edges too', 'vbtog'); tg.type = 'button'; tg.addEventListener('click', () => { VB.all = !VB.all; dash.draw('valboard'); }); bar.append(tg);
   const out = [bar];
   if (!list.length) out.push(el('p', 'Nothing clears the bar right now' + (VB.all ? '.' : ': try "Show smaller edges too".'), 'vbnone'));
