@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IQVerdict | Know the numbers behind every game</title>
+<meta name="description" content="Live scores, player hit rates, team comparisons, injuries and bookmaker prices for NBA, NFL, soccer and UFC in one place. Research tools, not tips.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#000;--card:#0e1013;--line:#23262c;--fg:#f4f5f7;--mut:#8b9098;--green:#2fd16b;--red:#ff5a5f;--amber:#f0a429;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit}
+.wrap{width:min(100%,1040px);margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px}
+.logo{font:700 30px "Barlow Condensed",sans-serif;letter-spacing:.02em}.logo b{color:var(--green)}
+.sp{flex:1}
+.btn{padding:10px 18px;border-radius:9px;border:1px solid var(--fg);font-weight:600}
+.btn.solid{background:var(--fg);color:#000}
+.hero{padding:56px 0 34px}
+.eyebrow{font:600 12px Barlow;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+h1{font:700 clamp(46px,9vw,84px)/.95 "Barlow Condensed",sans-serif;margin:0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;max-width:11ch}
+.lead{max-width:600px;color:#c9ccd1;font-size:18px;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}.cta .btn{padding:14px 26px;font-size:17px}
+.fine{color:var(--mut);font-size:14px;margin-top:14px}
+
+.sec h2{font:600 20px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.kvs{display:flex;gap:26px;flex-wrap:wrap;margin:14px 0 8px}.kv small{display:block;color:var(--mut);font:600 11px Barlow;letter-spacing:.08em;text-transform:uppercase}.kv b{font:600 26px "Barlow Condensed",sans-serif}
+.g{color:var(--green)}.r{color:var(--red)}
+svg.ch{width:100%;height:auto;display:block}
+.cmp{display:grid;grid-template-columns:1fr 120px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-weight:600}
+.cmp .l{text-align:right}.cmp .c{text-align:center;color:var(--mut);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.cmp i{display:block;height:5px;border-radius:3px;margin-top:3px}.cmp .l i{margin-left:auto}
+.shot{margin:0}.shot img{display:block;width:100%;height:auto;border:1px solid #2a2d33;border-radius:12px;background:#0b0c0e}
+.shot figcaption{color:var(--mut);font-size:13px;margin-top:8px}
+.shot.big{margin:6px 0 34px}@media(max-width:760px){.shot picture img{max-width:330px;margin:0 auto}.shot figcaption{text-align:center}}.shot.phone{max-width:290px;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:34px;align-items:center}.split.rev{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.split:has(.phone){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.lead2{color:#c9ccd1;margin:8px 0 14px}.ticks{list-style:none;margin:0;padding:0}.ticks li{padding:8px 0;border-bottom:1px solid var(--line);color:#d4d7dc}.ticks li:before{content:"\2713";color:var(--green);font-weight:700;margin-right:10px}
+.sec{padding:34px 0;border-top:1px solid var(--line)}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:10px}
+.feat{padding:14px 0;border-bottom:1px solid var(--line)}.feat b{display:block;font-weight:600}.feat span{color:var(--mut)}
+.sports{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:10px;font:600 22px "Barlow Condensed",sans-serif;letter-spacing:.05em}.sports small{font:500 12px Barlow;color:var(--amber);letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+.price{display:flex;gap:10px 40px;flex-wrap:wrap;align-items:baseline;margin-top:8px}.price>div{min-width:200px}.price b{display:block}.price b{font:700 44px "Barlow Condensed",sans-serif}.price span{color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;flex-direction:column;gap:12px}
+footer .row{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--fg)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:18px;z-index:50;overflow:auto}.scrim.on{display:flex}
+.card{width:100%;max-width:430px;background:var(--card);border:1px solid #2a2d33;border-radius:18px;padding:26px 24px 22px;position:relative}
+.card .x{position:absolute;right:14px;top:12px;font-size:20px;color:var(--mut);padding:6px}
+.card .logo{text-align:center;margin-bottom:6px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:8px 0 14px}.tabs button{padding:8px 0;font-weight:600;color:var(--mut);border-bottom:2px solid transparent}.tabs button.on{color:var(--fg);border-color:var(--green)}
+label{display:block;margin:10px 0 4px;color:var(--mut);font:600 12px Barlow;letter-spacing:.08em;text-transform:uppercase}
+input{width:100%;background:#000;border:1px solid #2a2d33;border-radius:9px;color:var(--fg);padding:12px;font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--green);outline-offset:0}
+.err{min-height:20px;color:var(--red);margin:10px 0 0;font-size:14px}
+.go{width:100%;margin-top:8px;padding:14px;border-radius:10px;background:var(--green);color:#04130a;font:700 17px Barlow}.go:disabled{opacity:.6}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+@media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}.split,.split.rev,.split:has(.phone){grid-template-columns:minmax(0,1fr);gap:18px}.split.rev .shot{order:2}.hero{padding-top:34px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="logo">IQ<b>V</b>erdict</div><div class="sp"></div><button class="btn" id="b-in">Log in</button><button class="btn solid" id="b-up">Create account</button></div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">NBA · NFL · Soccer · UFC</div>
+    <h1>Know the numbers behind every game</h1>
+    <p class="lead">Live scores, player hit rates, team comparisons, injuries and bookmaker prices in one place. These are research tools. No picks, no tips: you make your own calls.</p>
+    <div class="cta"><button class="btn solid" id="c-up">Create account</button><button class="btn" id="c-in">Log in</button></div>
+    <p class="fine">Invite only while we are in beta. Free to join.</p>
+  </section>
+
+  <figure class="shot big"><picture><source media="(max-width:760px)" srcset="img/p-team.jpg" width="500" height="1000"><img src="img/s-team.jpg" width="1400" height="900" alt="IQVerdict team vs team page: Hawks and Knicks markets, comparison bars, last 5 games, line-ups and injuries"></picture><figcaption>Team vs Team: markets, comparison bars, form, line-ups and injuries. Screenshot of the live site.</figcaption></figure>
+
+  <section class="sec split">
+    <div><h2>Player charts</h2><p class="lead2">Every player's game by game stats against the line. Drag the dashed line to test any number, then hover a game to see exactly what he did and who didn't play.</p><ul class="ticks"><li>Hit rate, averages and last 5 games</li><li>Filters: home or away, win or loss, opponent defence, game margin</li><li>Profiles with a full game log</li></ul></div>
+    <figure class="shot"><picture><source media="(max-width:760px)" srcset="img/p-player.jpg" width="500" height="1000"><img loading="lazy" src="img/s-player.jpg" width="1400" height="900" alt="Player chart with a hover card showing the game stats and teammates who did not play"></picture><figcaption>Hover a bar for the game stats and who sat out.</figcaption></figure>
+  </section>
+
+  <section class="sec split rev">
+    <figure class="shot"><picture><source media="(max-width:760px)" srcset="img/p-ufc.jpg" width="500" height="1000"><img loading="lazy" src="img/s-ufc.jpg" width="1400" height="900" alt="UFC fight card with a fighter comparison"></picture><figcaption>UFC: every bout on the card with a fighter comparison.</figcaption></figure>
+    <div><h2>UFC fight cards</h2><p class="lead2">Full cards, main event to prelims, with age, reach, strike rates, takedown stats, last fights and full records for both fighters.</p><ul class="ticks"><li>Favourite, underdog and bookmaker prices</li><li>How each fighter wins and loses</li><li>Fight stats once the bout is over</li></ul></div>
+  </section>
+
+  <section class="sec split">
+    <div><h2>On your phone</h2><p class="lead2">Built for the small screen. Games and players sit at the top, charts scroll sideways, and it works from your home screen.</p><ul class="ticks"><li>Live scores and box scores</li><li>NBA, NFL, soccer and UFC in one place</li><li>Standings, news and injury lists</li></ul></div>
+    <figure class="shot phone"><img loading="lazy" src="img/s-phone.jpg" width="500" height="1000" alt="IQVerdict on a phone: a player chart with the hit rate and a dashed line"></figure>
+  </section>
+
+  <section class="sec">
+    <h2>Everything on one site</h2>
+    <div class="feats">
+      <div class="feat"><b>Team vs Team</b><span>Season and last 5 comparisons, markets, head to head and form.</span></div>
+      <div class="feat"><b>Player charts</b><span>Hit rate against the line, filters, splits and a game log for every player.</span></div>
+      <div class="feat"><b>Line-ups and injuries</b><span>Starting line-ups and who is out, with the impact on each team.</span></div>
+      <div class="feat"><b>Live scores and box scores</b><span>Scores update as games are played, with full box scores after.</span></div>
+      <div class="feat"><b>UFC fight cards</b><span>Every bout on the card with a fighter comparison and full records.</span></div>
+      <div class="feat"><b>Standings and news</b><span>Tables for every league plus the latest headlines.</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Sports</h2>
+    <div class="sports"><span>NBA</span><span>NFL</span><span>Soccer</span><span>UFC</span><span>NRL<small>Off season</small></span><span>AFL<small>Off season</small></span></div>
+  </section>
+
+  <section class="sec">
+    <h2>Pricing</h2>
+    <div class="price"><div><b>A$0</b> <span>Free plan, available now</span></div><div><b>A$14.99</b> <span>per month, Pro coming soon</span></div><div><b>A$149.90</b> <span>per year (A$12.49 a month), Pro yearly coming soon</span></div></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="row"><span>&copy; 2026 IQVerdict</span><a href="https://www.instagram.com/iqverdict/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/people/IQVerdict/61597190185660/" target="_blank" rel="noopener">Facebook</a><a href="mailto:IQVerdict@gmail.com">IQVerdict@gmail.com</a></div>
+  <div>18+ only. IQVerdict shows statistics and bookmaker prices for research. It is not betting advice. Gamble responsibly: Gambling Help Online 1800 858 858.</div>
+</div></footer>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-label="Sign in or create an account"><div class="card">
+  <button class="x" id="x" aria-label="Close">&#10005;</button>
+  <div class="logo">IQ<b>V</b>erdict</div>
+  <div class="tabs"><button id="t-in">Sign in</button><button id="t-up">Create account</button></div>
+  <form id="f" novalidate>
+    <div id="f-name"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Shown at the top of the app"></div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@example.com">
+    <label for="pass">Password</label><input id="pass" type="password" placeholder="">
+    <div id="f-inv"><label for="inv">Invite code</label><input id="inv" autocomplete="off" autocapitalize="characters" placeholder="From the person who invited you"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go" type="submit">Sign in</button>
+    <p class="note" id="n-up">By creating an account you confirm you are 18 or over.</p>
+    <p class="note" id="n-in">Forgot your password? Email IQVerdict@gmail.com and we will help.</p>
+  </form>
+</div></div>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var next = (/[?&]next=(\w+)/.exec(location.search) || [0, ''])[1];
+  var mode = 'in';
+  function setMode(m) {
+    mode = m; $('t-in').className = m === 'in' ? 'on' : ''; $('t-up').className = m === 'up' ? 'on' : '';
+    $('f-name').style.display = m === 'up' ? '' : 'none'; $('f-inv').style.display = m === 'up' ? '' : 'none';
+    $('n-up').style.display = m === 'up' ? '' : 'none'; $('n-in').style.display = m === 'in' ? '' : 'none';
+    $('pass').placeholder = m === 'up' ? 'At least 10 characters' : ''; $('pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('go').textContent = m === 'up' ? 'Create account' : 'Sign in'; $('err').textContent = '';
+  }
+  function open(m) { setMode(m); $('scrim').className = 'scrim on'; setTimeout(function () { $(m === 'up' ? 'name' : 'email').focus(); }, 50); }
+  function close() { $('scrim').className = 'scrim'; }
+  $('b-in').onclick = $('c-in').onclick = function () { open('in'); };
+  $('b-up').onclick = $('c-up').onclick = function () { open('up'); };
+  $('t-in').onclick = function () { setMode('in'); }; $('t-up').onclick = function () { setMode('up'); };
+  $('x').onclick = close; $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  $('f').onsubmit = function (e) {
+    e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+    var body = mode === 'up' ? { email: $('email').value, name: $('name').value, password: $('pass').value, invite: $('inv').value } : { email: $('email').value, password: $('pass').value };
+    fetch(mode === 'up' ? '/api/signup' : '/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { $('go').disabled = false; if (!res.ok) { $('err').textContent = (res.j && res.j.error) || 'Something went wrong. Try again.'; return; } location.replace(next === 'hub' ? '/hub' : '/'); })
+      .catch(function () { $('go').disabled = false; $('err').textContent = 'Could not reach the site. Check your connection and try again.'; });
+  };
+  // Already signed in? Skip this page.
+  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.user) location.replace(next === 'hub' ? '/hub' : '/'); }).catch(function () {});
+  if (/[?&]signup=1/.test(location.search)) open('up');
+})();
+</script>
+</body>
+</html>

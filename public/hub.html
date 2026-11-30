@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>IQVerdict Hub (preview)</title>
+<title>IQVerdict</title>
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,7 +201,7 @@ th.n,td.n{text-align:right}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">IQ<b>V</b>erdict <span class="m" style="font-size:14px;font-weight:500">Hub preview</span></div><div class="sports" id="sports"></div><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+<div class="top"><div class="logo">IQ<b>V</b>erdict</div><div class="sports" id="sports"></div><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
 <nav class="menu" id="menu" hidden></nav>
 <div class="app"><aside class="side" id="side"></aside><main class="main" id="main"><div class="empty">Loading today's games...</div></main></div>
 <div class="ticker" id="ticker" aria-label="Bookmakers we take prices from"></div>
@@ -577,7 +577,7 @@ const MENU = [['games', 'Games'], ['injuries', 'Injuries'], ['news', 'News'], ['
 function renderMenu() {
   const mn = document.getElementById('menu'); mn.textContent = '';
   MENU.forEach(([k, t]) => { const b = h('button', S.page === k ? 'on' : '', t); if (k === 'injuries') b.append(h('small', null, G.troster.reduce((n, r) => n + (r.inj || []).filter((i) => i[3] === 'Out').length, 0) + ' out')); b.onclick = () => { S.page = k; mn.hidden = true; document.getElementById('burger').setAttribute('aria-expanded', 'false'); window.scrollTo(0, 0); render(); }; mn.append(b); });
-  if (G.user) { const so = h('button', null, 'Sign out'); so.append(h('small', null, G.user.name)); so.onclick = async () => { try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) { /* ignore */ } location.replace('/'); }; mn.append(so); }
+  if (G.user) { const so = h('button', null, 'Sign out'); so.append(h('small', null, G.user.name)); so.onclick = async () => { try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) { /* ignore */ } location.replace('/welcome'); }; mn.append(so); }
   const a = h('a', null, 'Back to app'); a.href = '/'; mn.append(a);
 }
 document.getElementById('burger').onclick = () => { const mn = document.getElementById('menu'); mn.hidden = !mn.hidden; document.getElementById('burger').setAttribute('aria-expanded', String(!mn.hidden)); };
@@ -1278,7 +1278,7 @@ async function checkAccount() {
   if (!HV) return;
   const open = () => document.documentElement.classList.remove('gate'); const t = setTimeout(open, 4000);
   try { const r = await fetch('/api/me', { credentials: 'same-origin' }); const j = r.ok ? await r.json() : null; clearTimeout(t);
-    if (j && j.setup && !j.user) { location.replace('/?next=hub'); return; } // accounts are on and nobody is signed in: back to the front page
+    if (j && j.setup && !j.user) { location.replace('/welcome?next=hub'); return; } // accounts are on and nobody is signed in: back to the front page
     G.user = j && j.user ? j.user : null; } catch (e) { clearTimeout(t); }
   open();
 }

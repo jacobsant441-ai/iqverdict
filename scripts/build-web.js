@@ -77,6 +77,8 @@ let hubPage = read('hub.html').replace(/<script src="(logos[^"]*\.js)"><\/script
 hubPage = hubPage.replace('<script>\n(() => {', `<script>window.HUBV = ${safeJson(JSON.stringify(hubMeta))};</script>\n<script>\n(() => {`);
 if (!hubPage.includes('window.HUBV')) throw new Error('hub.html: could not inject the Hub versions');
 fs.writeFileSync(path.join(OUT, 'hub.html'), hubPage);
+copy('welcome.html'); // the front page for signed-out visitors
+if (fs.existsSync(path.join(PUB, 'img'))) copyTree('img');
 // The page's own script files (loaded after the main page script, in this order).
 const PAGE_JS = ['player.js', 'games.js', 'edges.js', 'fbpicks.js', 'standings.js'];
 // Each runs in its own scope (as in the local runtime), so their top-level names never clash with the page's.
@@ -163,7 +165,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // fonts and the like: browser default
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); if (!url.pathname.endsWith('hub.html')) caches.open(CACHE).then((c) => c.put('./', copy)); return res; }).catch(() => caches.match('./')));
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); if (url.pathname === '/' || url.pathname.endsWith('index.html')) caches.open(CACHE).then((c) => c.put('./', copy)); return res; }).catch(() => caches.match('./')));
     return;
   }
   if (url.searchParams.has('v') || url.pathname.includes('/icons/')) {
@@ -174,7 +176,7 @@ self.addEventListener('fetch', (e) => {
 
 fs.writeFileSync(path.join(OUT, 'web.json'), JSON.stringify(web)); // the newest data versions; the page re-reads it to pick up fresh results
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');      // GitHub Pages: serve files as they are
-fs.writeFileSync(path.join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n/index.html\n  Cache-Control: no-cache\n/hub.html\n  Cache-Control: no-cache\n/hub.json\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.js\n  Cache-Control: public, max-age=31536000, immutable\n`); // Netlify / Cloudflare Pages
+fs.writeFileSync(path.join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n/index.html\n  Cache-Control: no-cache\n/hub.html\n  Cache-Control: no-cache\n/welcome.html\n  Cache-Control: no-cache\n/hub.json\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.js\n  Cache-Control: public, max-age=31536000, immutable\n`); // Netlify / Cloudflare Pages
 
 const size = (p) => fs.statSync(p).size;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

@@ -671,6 +671,7 @@
   const MARK = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect x="141" y="116" width="40" height="176" rx="2" fill="#fff"/><ellipse cx="283" cy="204" rx="64" ry="68" fill="none" stroke="#fff" stroke-width="40"/><path d="M324 246 364 292" stroke="#fff" stroke-width="34"/><path d="M156 346 256 418 356 346" fill="none" stroke="#1fd56b" stroke-width="22" stroke-linejoin="miter" stroke-linecap="butt"/></svg>';
   function welcomeSync() {
     const on = ACC.ready && ACC.setup && !ACC.user, cur = document.querySelector('.welcome');
+    if (on) { location.replace('/welcome'); return; } // the new front page (welcome.html) replaces the old landing page below
     document.documentElement.classList.toggle('wl-on', on);
     if (!on) { if (cur) cur.remove(); return; }
     if (cur) return;
