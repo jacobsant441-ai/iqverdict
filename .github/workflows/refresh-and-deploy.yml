@@ -18,6 +18,9 @@ on:
     - cron: '35 10 * * *'
     - cron: '50 21 * * *'
     - cron: '35 22 * * *'
+    # Prop top-ups (props only, The Odds API): 2:15 am and 5:45 am Sydney, to pick up players and lines the bookmakers add overnight
+    - cron: '15 15 * * *'
+    - cron: '45 18 * * *'
     # Picks and stats (ESPN only, free: no Odds API credits, and Actions minutes are free on a public repo).
     # Main run 2:13 pm Sydney (AEDT; 1:13 pm in AEST) builds tomorrow's slate. GitHub usually starts runs 30-50 min late.
     # The later runs fetch whatever the main run could not reach, and refresh injuries and lineups: 4 pm, 6 pm, 8 pm, and 5 am (today's slate).
@@ -31,7 +34,7 @@ on:
       job:
         description: 'What to run by hand'
         type: choice
-        options: [full, results, picks, odds-am, odds-pm]
+        options: [full, results, picks, odds-am, odds-pm, odds-night, odds-early]
         default: full
   push:
     branches: [main]
@@ -239,7 +242,7 @@ jobs:
     # Bookmaker prices from The Odds API (paid plan, key in the ODDS_API_KEY secret, never in a file):
     # 8:15 am Sydney for today's games, 8:15 pm for tomorrow's NBA games, or by hand with job = odds-am / odds-pm.
     # The files go to the odds-data branch (one commit, replaced each run), not main.
-    if: contains(fromJSON('["15 21 * * *","50 21 * * *","35 22 * * *","15 9 * * *","50 9 * * *","35 10 * * *"]'), github.event.schedule) || (github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.job, 'odds'))
+    if: contains(fromJSON('["15 21 * * *","50 21 * * *","35 22 * * *","15 9 * * *","50 9 * * *","35 10 * * *","15 15 * * *","45 18 * * *"]'), github.event.schedule) || (github.event_name == 'workflow_dispatch' && startsWith(github.event.inputs.job, 'odds'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -253,7 +256,7 @@ jobs:
         id: chk
         run: |
           skip=false
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "15 15 * * *" ] && [ "${{ github.event.schedule }}" != "45 18 * * *" ]; then
             git fetch -q origin odds-data --depth 1 2>/dev/null || true
             # when prices were really fetched (the newest "fetched" time in odds.json), NOT when the branch was last pushed:
             # the results job also pushes to odds-data (track-record grading), which made the evening run look "already done" and skip
@@ -268,7 +271,7 @@ jobs:
         if: steps.chk.outputs.skip != 'true'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          MODE: ${{ (contains(fromJSON('["15 9 * * *","50 9 * * *","35 10 * * *"]'), github.event.schedule) || github.event.inputs.job == 'odds-pm') && 'pm' || 'am' }}
+          MODE: ${{ github.event.schedule == '15 15 * * *' && 'night' || github.event.schedule == '45 18 * * *' && 'early' || github.event.inputs.job == 'odds-night' && 'night' || github.event.inputs.job == 'odds-early' && 'early' || (contains(fromJSON('["15 9 * * *","50 9 * * *","35 10 * * *"]'), github.event.schedule) || github.event.inputs.job == 'odds-pm') && 'pm' || 'am' }}
         run: bash scripts/odds-run.sh "$MODE"
       - if: steps.chk.outputs.skip != 'true'
         run: bash scripts/odds-branch.sh push

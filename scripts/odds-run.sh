@@ -13,14 +13,20 @@ cd "$(dirname "$0")/.."
 day() { TZ=Australia/Sydney date -d "+$1 day" '+%a %-d %b' 2>/dev/null || TZ=Australia/Sydney date -v+"$1"d '+%a %-d %b'; }
 KEEP=${KEEP:-300}
 MODE=${1:-am}
-if [ "$MODE" = pm ]; then NBA_DAY=$(day 1); else NBA_DAY=$(day 0); fi
+if [ "$MODE" = pm ] || [ "$MODE" = night ]; then NBA_DAY=$(day 1); else NBA_DAY=$(day 0); fi
 echo "odds run: $MODE, NBA slate $NBA_DAY"
-node scripts/fetch-odds.js --force | tail -2 || echo "::warning::game prices failed"
-node scripts/ufc-reprice.js || echo "::warning::UFC reprice failed"   # live prices and picks into the fight cards (ufcfights.json, main)
-node scripts/fetch-alt-lines.js "$NBA_DAY" --keep=$KEEP | sed -n "1p;/altlines.json/p" || echo "::warning::alt lines failed"
+# night (~2:15 am Sydney) and early (~5:45 am): top-ups. Bookmakers keep adding players and lines through the US day, so
+# fetch every priced player again (props only: no game prices or alternate lines, to save credits).
+if [ "$MODE" = am ] || [ "$MODE" = pm ]; then
+  node scripts/fetch-odds.js --force | tail -2 || echo "::warning::game prices failed"
+  node scripts/ufc-reprice.js || echo "::warning::UFC reprice failed"   # live prices and picks into the fight cards (ufcfights.json, main)
+  node scripts/fetch-alt-lines.js "$NBA_DAY" --keep=$KEEP | sed -n "1p;/altlines.json/p" || echo "::warning::alt lines failed"
+fi
 node scripts/fetch-props.js "$NBA_DAY" --all --keep=$KEEP || echo "::warning::NBA props failed"
-if [ "$MODE" = am ]; then
+if [ "$MODE" = am ] || [ "$MODE" = early ]; then
   for d in 0 1; do node scripts/fetch-props.js "$(day $d)" --sport=nfl --all --keep=$KEEP || echo "::warning::NFL props failed"; done
+elif [ "$MODE" = night ]; then
+  node scripts/fetch-props.js "$(day 1)" --sport=nfl --all --keep=$KEEP || echo "::warning::NFL props failed"
 fi
 node scripts/prop-finder.js "$NBA_DAY" | sed -n 1p || true
 node scripts/nfl-prop-finder.js | sed -n 1p || true

@@ -306,6 +306,13 @@ function renderSide() {
   let list = S.q ? G.props.filter((p) => spOf(p) === S.sport && p.stat === S.stat && p.day === S.day && p.player.toLowerCase().includes(S.q.toLowerCase())) : propsFor(S.stat, S.game);
   let fallback = false;
   if (!list.length && !S.q && S.game) { list = rosterFor(S.game).map((r) => ({ pid: r.pid, player: r.player, team: r.team, line: null, sub: r.sub })); fallback = !isFb(); }
+  if (!S.q && S.game && list.length && !fallback && !isFb() && !isNfl() && !isUfc()) {
+    // bookmakers only price a few players per game: add the rest of each team's rotation (no line yet), most minutes first
+    const seen = new Set(list.map((x) => String(x.pid)));
+    const recent = (pid) => { const g5 = plGames(pid).slice(0, 5); return g5.length ? g5.reduce((t, x) => t + (Number(x.min) || 0), 0) / g5.length : 0; };
+    const extra = rosterFor(S.game).filter((r) => !seen.has(String(r.pid))).map((r) => ({ pid: r.pid, player: r.player, team: r.team, line: null, m: recent(r.pid) })).filter((r) => r.m >= 8).sort((x, y) => y.m - x.m);
+    [gm.home, gm.away].forEach((tc) => { const have = list.filter((x) => x.team === tc).length; list = list.concat(extra.filter((x) => x.team === tc).slice(0, Math.max(0, 10 - have))); });
+  }
   const row = (p) => {
     const b = h('button', 'pc' + (String(p.pid) === String(S.pid) ? ' on' : ''));
     const n = h('div', 'n', p.player); const pr = isFb() ? socRow(p.pid) : isNfl() ? nflRow(p.pid) : plRow(p.pid); if (pr && pr.pos) n.append(h('span', 'pos', pr.pos)); add(n, h('small', null, S.q ? p.team + ' vs ' + p.opp : (p.hit ? 'Hit ' + p.hit : '')));
