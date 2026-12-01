@@ -727,19 +727,19 @@ function renderContact(pg) {
 }
 function renderPricing(pg) {
   pg.classList.add('info'); pg.append(h('h1', null, 'Pricing'));
-  pg.append(h('p', null, 'IQVerdict is free to use today. Pro is the paid plan we are building next. It is not on sale yet, and you will never be charged without signing up.'));
+  pg.append(h('p', null, 'IQVerdict is free to use today, and everything is free for everyone during the beta. Pro is the paid plan we are building next. It is not on sale yet, and you will never be charged without signing up.'));
   const yr = S.plan === 'y';
   const wrap = h('div', 'pwrap'); const card = h('div', 'pcard');
   const logoRow = h('div', 'plogo'); logoRow.innerHTML = '<span>IQ<b>V</b>erdict</span>'; logoRow.append(h('span', 'pbadge', 'PRO')); card.append(logoRow);
-  const ul = h('ul', 'pfeat'); [['Everything in Free', 0], ['Push alerts for injuries, line-ups and games', 1], ['Advanced player filters: opponent defence tiers, game margin, splits', 1], ['Full career history and player or fighter profiles', 1], ['Saved filters and favourite players and teams', 1]].forEach(([t, soon]) => { const li = h('li'); add(li, h('span', 'pk', '✓'), h('span', null, t), soon ? h('b', 'ptag', 'Soon') : null); ul.append(li); }); card.append(ul);
+  const ul = h('ul', 'pfeat'); [['Everything in Free', 0], ['Live scores and full box scores', 1], ['Bookmaker prices from Australian bookmakers', 1], ['Player charts for every player, not just the two biggest names in each game', 1], ['Push alerts for injuries, line-ups and games', 1], ['Advanced player filters: opponent defence tiers, game margin, splits', 1], ['Full career history and player or fighter profiles', 1], ['Saved filters and favourite players and teams', 1]].forEach(([t, soon]) => { const li = h('li'); add(li, h('span', 'pk', '✓'), h('span', null, t), soon ? h('b', 'ptag', 'Soon') : null); ul.append(li); }); card.append(ul);
   const opt = (k, name, sub, price, old) => { const o = h('button', 'popt' + ((yr ? 'y' : 'm') === k ? ' on' : '')); const dot = h('span', 'pdot'); const mid = h('div', 'pmid'); add(mid, h('b', null, name), h('small', null, sub)); const pr = h('div', 'ppr'); if (old) pr.append(h('s', null, old)); pr.append(h('b', null, price)); add(o, dot, mid, pr); o.onclick = () => { S.plan = k; render(); }; return o; };
   card.append(opt('m', 'Monthly', 'Billed monthly', 'A$14.99/mo'), opt('y', 'Yearly', 'A$149.90 a year, billed yearly', 'A$12.49/mo', 'A$14.99'));
   const cta = h('button', 'pcta', yr ? 'Pro yearly: coming soon' : 'Pro monthly: coming soon'); cta.disabled = true; card.append(cta);
-  card.append(h('div', 'pfine', 'Not on sale yet. Prices may change before launch.'));
+  card.append(h('div', 'pfine', 'Not on sale yet. Prices and what is included may change before launch.'));
   wrap.append(card); pg.append(wrap);
   const free = h('div'); free.style.marginTop = '30px';
-  free.append(h('h2', null, 'Free plan, available now'));
-  const fl = h('ul', 'pfeat'); ['NBA, NFL, soccer and UFC games 7 days ahead', 'Team vs Team stats and last 5 games', 'Starting line-ups and combined injuries', 'Player charts with a draggable line and hover game cards', 'Player filters and profiles', 'Live scores, box scores, standings and news', 'Bookmaker prices from Australian bookmakers'].forEach((t) => { const li = h('li'); add(li, h('span', 'pk', '✓'), h('span', null, t)); fl.append(li); }); free.append(fl);
+  free.append(h('h2', null, 'Free plan')); free.append(h('p', 'note', 'Planned. While the beta runs, live scores, prices and every player chart are free for everyone.'));
+  const fl = h('ul', 'pfeat'); ['NBA, NFL, soccer and UFC games 7 days ahead', 'Team vs Team stats and last 5 games', 'Starting line-ups and combined injuries', 'Player charts with a draggable line and hover game cards for the two biggest names in each game', 'Player filters and profiles', 'Final scores, standings and news'].forEach((t) => { const li = h('li'); add(li, h('span', 'pk', '✓'), h('span', null, t)); fl.append(li); }); free.append(fl);
   const go = h('button', 'pcta ghost', 'Start using IQVerdict'); go.onclick = () => { S.page = 'games'; window.scrollTo(0, 0); render(); }; free.append(go); pg.append(free);
   const faq = h('div'); faq.style.marginTop = '26px';
   [['When does Pro start?', 'There is no date yet. The features above are planned and the price may change before launch.'], ['Do you give betting tips?', 'No. IQVerdict shows statistics and bookmaker prices as research tools. It is not betting advice. You must be 18 or older. If gambling is a problem, call Gambling Help Online on 1800 858 858.']].forEach(([q, a]) => { faq.append(h('h2', null, q), h('p', null, a)); });
