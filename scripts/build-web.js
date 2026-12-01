@@ -77,6 +77,7 @@ let hubPage = read('hub.html').replace(/<script src="(logos[^"]*\.js)"><\/script
 hubPage = hubPage.replace('<script>\n(() => {', `<script>window.HUBV = ${safeJson(JSON.stringify(hubMeta))};</script>\n<script>\n(() => {`);
 if (!hubPage.includes('window.HUBV')) throw new Error('hub.html: could not inject the Hub versions');
 fs.writeFileSync(path.join(OUT, 'hub.html'), hubPage);
+const hubIndex = hubPage.replace('<link rel="apple-touch-icon"', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon"'); // the Hub is now the main page
 copy('welcome.html'); // the front page for signed-out visitors
 if (fs.existsSync(path.join(PUB, 'img'))) copyTree('img');
 // The page's own script files (loaded after the main page script, in this order).
@@ -137,7 +138,7 @@ ${style}
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(OUT, 'index.html'), html);
+fs.writeFileSync(path.join(OUT, 'index.html'), hubIndex); // the Hub replaces the old app at the main address (the old page is no longer published)
 
 // Web app manifest: makes it installable.
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
