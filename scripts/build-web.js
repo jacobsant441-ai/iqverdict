@@ -65,7 +65,7 @@ const logoV = Object.fromEntries(logoFiles.map((f) => [f, copy(f)]));
 const copyTree = (rel) => fs.readdirSync(path.join(PUB, rel), { withFileTypes: true }).forEach((e) => (e.isDirectory() ? copyTree(`${rel}/${e.name}`) : copy(`${rel}/${e.name}`)));
 copyTree('icons');
 // The Hub page (hub.html): its data files, with the same cache-busting versions the app uses, plus the cloud live-score file.
-const HUB_DATA = ['games', 'teams', 'lineups', 'pgl', 'hubprops', 'hs_nba', 'troster', 'news', 'table', 'nfltable', 'tprof', 'schedule', 'nflgames', 'nflinfo', 'nflp', 'hs_nfl', 'hs_nfl2', 'fixtures', 'socp', 'hs_soc', 'odds', 'ufcfights', 'ufcevents', 'ufcdetail', 'ufcp', 'hs_ufc'];
+const HUB_DATA = ['games', 'teams', 'lineups', 'pgl', 'hubprops', 'hs_nba', 'troster', 'news', 'table', 'nfltable', 'tprof', 'schedule', 'nflgames', 'nflinfo', 'nflp', 'hs_nfl', 'hs_nfl2', 'fixtures', 'socp', 'hs_soc', 'odds', 'ufcfights', 'ufcevents', 'ufcdetail', 'ufcp', 'hs_ufc', 'nbarate', 'pbp', 'gzones'];
 const hubData = {};
 for (const id of HUB_DATA) {
   if (web[id]) { hubData[id] = web[id].v; continue; }

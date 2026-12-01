@@ -198,6 +198,11 @@ th.n,td.n{text-align:right}
 .gtip .gline{padding:7px 12px;border-bottom:1px solid var(--line);color:#c9ccd1;font-weight:600}
 .gtip .grow{display:flex;justify-content:space-between;gap:10px;padding:5px 12px}.gtip .grow span{color:var(--mut)}
 .gtip .gdnp{margin-top:6px;padding:7px 12px;background:#15171b;color:var(--mut);font:600 11px Barlow;letter-spacing:.08em;text-transform:uppercase}
+.ccard svg.dcourt{width:100%;max-width:420px;height:auto;display:block;margin:8px auto 10px;border-radius:10px}
+.ccard .ctbl{width:100%;border-collapse:collapse;font-size:13px}.ccard .ctbl th,.ccard .ctbl td{padding:6px 2px;white-space:nowrap;border-top:1px solid var(--line);text-align:left}.ccard .ctbl .n{text-align:right;font-variant-numeric:tabular-nums}.ccard .ctbl th{color:var(--mut);font-weight:600;font-size:12px}
+.ccard .ctbl td:first-child,.ccard .ctbl th:first-child{white-space:normal}
+.ccard .crk{display:inline-block;min-width:2.2em;text-align:center;padding:1px 4px;border-radius:99px;font-weight:700;font-size:12px;color:#000}
+.ccard .crk.g{background:#2fd16b}.ccard .crk.a{background:#a9aeb7}.ccard .crk.r{background:#ff5a5f}
 </style>
 </head>
 <body>
@@ -531,9 +536,83 @@ function renderPlayer(m, g) {
   const lu3 = G.lineups.filter((l) => l.game === g.id);
   const lp = h('div', 'card'); add(lp, add(h('h3', null, 'Lineups and injuries'), h('small', null, lu3[0] ? 'Checked ' + lu3[0].checked : '')));
   if (lu3.length) lu3.forEach((l) => { const d = h('div'); d.style.marginBottom = '10px'; add(d, h('b', null, l.team + ' · ' + l.status), h('div', 'note', 'Starters: ' + l.starters), h('div', 'note', 'Out: ' + l.out), l.change ? h('div', 'note', l.change) : null); lp.append(d); }); else lp.append(h('div', 'note', 'No lineup data for this game yet.'));
-  grid.append(lp);
+  { const ic = h('div', 'card'); add(ic, h('h3', null, 'Injuries')); if (lu3.length) lu3.forEach((l) => { const d = h('div'); d.style.marginBottom = '10px'; add(d, h('b', null, l.team), h('div', 'note', 'Out: ' + (l.out || 'None')), l.change ? h('div', 'note', l.change) : null); ic.append(d); }); else ic.append(h('div', 'note', 'No injury data for this game yet.')); grid.append(ic); }
+  if (!isNfl() && !isFb() && !isUfc() && opp) grid.append(zoneFitCard(pid, row, opp, g));
 }
 
+
+// ---- Court zones (NBA): what each defence allows / each offence scores from every part of the court, Season or last 5 games.
+const CZ = [['ra', 'Restricted area'], ['paint', 'Paint'], ['mid', 'Mid-range'], ['lc', 'Left corner 3'], ['rc', 'Right corner 3'], ['atb', 'Above-break 3']];
+const CZ_COL = { g: '#1fd56b', a: '#a9aeb7', r: '#ff5a5f' };
+const czPct = (z) => (z && z[0] ? z[1] / z[0] : null);
+const czTier = (r, n) => (r <= Math.round(n / 3) ? 'g' : r > Math.round((2 * n) / 3) ? 'r' : 'a');
+function czRank(T, off) { const lg = {}, rk = {}; CZ.forEach(([k]) => { const a = T.reduce((t, x) => t + ((x.z[k] && x.z[k][0]) || 0), 0), m = T.reduce((t, x) => t + ((x.z[k] && x.z[k][1]) || 0), 0); lg[k] = a ? m / a : null; const o = T.filter((t) => czPct(t.z[k]) != null).sort((x, y) => (off ? czPct(y.z[k]) - czPct(x.z[k]) : czPct(x.z[k]) - czPct(y.z[k]))); rk[k] = Object.fromEntries(o.map((t, i) => [t.team, i + 1])); }); return { T, lg, rk, n: T.length }; }
+function czTables() {
+  if (G._cz) return G._cz; const P = G.pbp || [], gz = G.gz || [], out = {};
+  const Td = P.filter((r) => r.k === 't'); if (Td.length) out['def|s'] = czRank(Td, false);
+  const by = {}; P.filter((r) => r.k === 'p' && r.team && r.z).forEach((p) => { const o = by[p.team] || (by[p.team] = { team: p.team, n: (Td.find((t) => t.team === p.team) || {}).n || 0, z: {} }); CZ.forEach(([k]) => { const a = p.z[k]; if (!a) return; const q = o.z[k] || (o.z[k] = [0, 0]); q[0] += a[0]; q[1] += a[1]; }); });
+  if (Object.keys(by).length > 1) out['off|s'] = czRank(Object.values(by), true);
+  [false, true].forEach((off) => { const T = []; [...new Set(gz.map((r) => r.team))].forEach((tm) => { const gs = gz.filter((r) => (off ? r.opp : r.team) === tm).sort((x, y) => Number(y.ev) - Number(x.ev)).slice(0, 5); if (gs.length < 3) return; const z = {}; gs.forEach((g) => CZ.forEach(([k]) => { const v = g.z && g.z[k]; if (!v) return; const q = z[k] || (z[k] = [0, 0]); q[0] += v[0]; q[1] += v[1]; })); T.push({ team: tm, n: gs.length, z }); }); if (T.length >= 10) { const r = czRank(T, off); r.l5 = true; out[(off ? 'off' : 'def') + '|5'] = r; } });
+  if (out['def|s']) G._cz = out; return out;
+}
+function czSvg(team, Z) {
+  const t = Z.T.find((x) => x.team === team); if (!t) return '';
+  const c = (k) => CZ_COL[czTier(Z.rk[k][team] || Z.n, Z.n)];
+  const lab = (k, x, y, sz) => { const p = czPct(t.z[k]); return '<text x="' + x + '" y="' + y + '" font-size="' + (sz || 22) + '" text-anchor="middle" fill="#fff" font-weight="700">' + (p == null ? '–' : Math.round(p * 100) + '%') + '</text>'; };
+  return '<svg viewBox="0 0 500 470" class="dcourt"><rect width="500" height="470" fill="' + c('atb') + '"/><rect width="30" height="142" fill="' + c('lc') + '"/><rect x="470" width="30" height="142" fill="' + c('rc') + '"/><path d="M30 0 V142 A237.5 237.5 0 0 0 470 142 V0 Z" fill="' + c('mid') + '"/><rect x="170" width="160" height="190" fill="' + c('paint') + '"/><path d="M210 0 V52.5 A40 40 0 0 0 290 52.5 V0 Z" fill="' + c('ra') + '"/><g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"><rect x="1.5" y="1.5" width="497" height="467"/><path d="M30 0 V142 A237.5 237.5 0 0 0 470 142 V0"/><rect x="170" width="160" height="190"/><path d="M210 0 V52.5 A40 40 0 0 0 290 52.5 V0"/><circle cx="250" cy="190" r="60"/></g><circle cx="250" cy="52.5" r="9" fill="none" stroke="#fff" stroke-width="3"/>' + lab('ra', 250, 80, 18) + lab('paint', 250, 150) + lab('mid', 250, 262, 18) + lab('lc', 16, 70, 12) + lab('rc', 484, 70, 12) + lab('atb', 250, 410) + '</svg>';
+}
+function courtCard(g) {
+  const card = h('div', 'card ccard'); const sel = S.cz || (S.cz = { mode: 'def', per: 's', i: 0 });
+  card.append(h('h3', null, 'Shooting by court zone'));
+  const body = h('div'); card.append(body);
+  const draw = () => {
+    const T = czTables(); body.textContent = '';
+    if (!T['def|s']) { body.append(h('div', 'note', 'Shot data is not available yet.')); return; }
+    if (!T[sel.mode + '|' + sel.per]) { sel.per = 's'; if (!T[sel.mode + '|s']) sel.mode = 'def'; }
+    const Z = T[sel.mode + '|' + sel.per], off = sel.mode === 'off', teams = [g.away, g.home];
+    const rowOf = (items) => { const r = h('div', 'chips l'); r.style.marginTop = '0'; items.forEach(([lab, on, fn, code]) => { const b = h('button', 'chip' + (on ? ' on' : '')); if (code) { b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.gap = '6px'; b.append(logo(code, 's')); } b.append(document.createTextNode(lab)); b.onclick = (e) => { e.stopPropagation(); fn(); draw(); }; r.append(b); }); body.append(r); };
+    rowOf([['Defence', !off, () => { sel.mode = 'def'; }], ['Offence', off, () => { sel.mode = 'off'; }]]);
+    rowOf([['Season', sel.per === 's', () => { sel.per = 's'; }], ...(T[sel.mode + '|5'] ? [['Last 5 games', sel.per === '5', () => { sel.per = '5'; }]] : [])]);
+    rowOf(teams.map((c, i) => [c + (i ? ' (home)' : ' (away)'), sel.i === i, () => { sel.i = i; }, c]));
+    const team = teams[sel.i], t = Z.T.find((x) => x.team === team); if (!t) { body.append(h('div', 'note', 'No shot data for ' + team + ' yet.')); return; }
+    body.append(h('div', 'note', off ? 'What ' + team + ' score from each part of the court: field goal % and rank of ' + Z.n + ' (#1 = best offence). Green is a strength, red a weakness.' : 'What ' + team + ' allow opponents from each part of the court: field goal % and rank of ' + Z.n + ' (#1 = toughest defence). Green is a strength, red a weakness.'));
+    const w = h('div'); w.innerHTML = czSvg(team, Z); body.append(w);
+    const tb = h('table', 'ctbl'); tb.innerHTML = '<tr><th>Zone</th><th class="n">' + (off ? 'Scored' : 'Allowed') + '</th><th class="n">League</th><th class="n">Shots</th><th class="n">Rank</th></tr>';
+    CZ.forEach(([k, l]) => { const p = czPct(t.z[k]), r = Z.rk[k][team]; if (p == null || !r) return; const tr = h('tr'), rc = h('td', 'n'); rc.append(h('span', 'crk ' + czTier(r, Z.n), '#' + r)); add(tr, h('td', null, l), h('td', 'n', Math.round(p * 100) + '%'), h('td', 'n', Z.lg[k] != null ? Math.round(Z.lg[k] * 100) + '%' : '–'), h('td', 'n', fix(t.z[k][0] / (t.n || 1), 1) + '/g'), rc); tb.append(tr); });
+    body.append(tb); body.append(h('div', 'note', Z.l5 ? 'From every shot in each team\'s last ' + t.n + ' games. A small sample, so it swings quickly.' : 'From ESPN play-by-play shots this season (' + t.n + ' games).'));
+  };
+  if (G._cz || (G.pbp && G.gz)) draw(); else { body.append(h('div', 'note', 'Loading shot data...')); Promise.all([J('pbp'), J('gzones')]).then(([a, b]) => { G.pbp = Array.isArray(a) ? a : []; G.gz = Array.isArray(b) ? b : []; draw(); }); }
+  return card;
+}
+
+// ---- Player shot zones vs the defence he faces (NBA): where he shoots from and how that defence guards the same spots.
+function zoneFitCard(pid, row, opp, g) {
+  const card = h('div', 'card ccard'); card.style.gridColumn = '1 / -1';
+  const draw = () => {
+    card.textContent = ''; const T = czTables(), D = T['def|s']; add(card, h('h3', null, row.player + ' shot zones vs ' + opp + ' defence'));
+    const P = (G.pbp || []).filter((r) => r.k === 'p' && r.z), me = P.find((r) => String(r.pid) === String(pid)), od = D && D.T.find((t) => t.team === opp);
+    if (!D || !od) { card.append(h('div', 'note', 'Shot data is not available yet.')); return; }
+    const att = (z) => CZ.reduce((a, [k]) => a + ((z && z[k] && z[k][0]) || 0), 0), pc = (v) => Math.round(v * 100) + '%';
+    const dAtt = att(od.z);
+    const zr = (pl, k) => { const z = pl.z[k] || [0, 0], fg = czPct(z), af = czPct(od.z[k]), rank = D.rk[k][opp]; return { z, fg, af, rank, lg: D.lg[k], gap: fg != null && af != null ? Math.round((fg - af) * 100) : null }; };
+    if (!me || att(me.z) < 20) card.append(h('div', 'note', 'Not enough tracked shots for this player yet.'));
+    else {
+      const n = me.n || 1, tot = att(me.z);
+      card.append(h('div', 'note', 'Where he shoots (share of his shots, shots a game, FG%) next to what ' + opp + ' allow from the same spot and their rank of ' + D.n + ' (#1 = toughest defence). Gap = his FG% minus what they allow. Season play-by-play, ' + n + ' games.'));
+      const tb = h('table', 'ctbl'); tb.innerHTML = '<tr><th>Zone</th><th class="n">Share</th><th class="n">Shots/g</th><th class="n">His FG%</th><th class="n">' + opp + ' allow</th><th class="n">Rank</th><th class="n">Gap</th></tr>';
+      CZ.map(([k, l]) => [k, l, ((me.z[k] || [])[0] || 0) / tot]).sort((a, b) => b[2] - a[2]).forEach(([k, l, sh]) => { const r = zr(me, k); const tr = h('tr'), rc = h('td', 'n'), gc = h('td', 'n'); if (r.rank) rc.append(h('span', 'crk ' + czTier(r.rank, D.n), '#' + r.rank)); else rc.textContent = '–'; if (r.gap != null) gc.append(h('span', 'crk ' + (r.gap >= 3 ? 'g' : r.gap <= -3 ? 'r' : 'a'), (r.gap > 0 ? '+' : '') + r.gap)); else gc.textContent = '–';
+        add(tr, h('td', null, l), h('td', 'n', pc(sh)), h('td', 'n', fix(r.z[0] / n, 1)), h('td', 'n', r.fg == null ? '–' : pc(r.fg)), h('td', 'n', r.af == null ? '–' : pc(r.af)), rc, gc); tb.append(tr); });
+      card.append(tb);
+    }
+    card.append(h('div', 'note', 'Green rank = tough defence in that zone, red = soft. Green gap = he shoots better there than they allow.'));
+  };
+  if (G._cz || (G.pbp && G.gz)) draw(); else { card.append(h('div', 'note', 'Loading shot data...')); Promise.all([J('pbp'), J('gzones')]).then(([a, b]) => { G.pbp = Array.isArray(a) ? a : []; G.gz = Array.isArray(b) ? b : []; draw(); }); }
+  return card;
+}
+function fillRatings(teams) {
+  const nr = G.nbarate || []; if (!nr.length || !Array.isArray(teams)) return teams; const by = Object.fromEntries(nr.map((r) => [r.team, r]));
+  teams.forEach((t) => { const r = by[t.team]; if (!r) return; ['ortg', 'drtg', 'ortg5', 'drtg5', 'off5', 'def5', 'off_rank', 'def_rank'].forEach((k) => { if (t[k] == null) t[k] = r[k]; }); }); return teams;
+}
 function renderTeam(m, g) {
   const lastT = (c) => G.teams.filter((t) => t.team === c).pop(); const A = G.teams.find((t) => t.team === g.away && t.game === g.id) || lastT(g.away), B = G.teams.find((t) => t.team === g.home && t.game === g.id) || lastT(g.home);
   const head = h('div', 'card');
@@ -579,6 +658,7 @@ function renderTeam(m, g) {
     if (lu.change) d.append(h('div', 'note', lu.change));
     return d;
   };
+  { const cc = courtCard(g); cc.style.gridColumn = '1 / -1'; grid.append(cc); }
   grid.append(recentBox(g));
   grid.append(teamBox('lu', g, lineCard));
   grid.append(injAllCard(g));
@@ -1301,7 +1381,7 @@ async function load() {
   G.ufcf = Array.isArray(ufcf) ? ufcf : []; G.ufce = Array.isArray(ufce) ? ufce : []; G.ufcd = Array.isArray(ufcd) ? ufcd : []; G.odds = Array.isArray(oddsR) ? oddsR : []; G.fx = fxs || []; G.socp = socp || []; G.nflg = nflg; G.nflinfo = (nflinfo || []).map((x) => ({ ...x, matchup: typeof x.matchup === 'string' ? (() => { try { return JSON.parse(x.matchup.replace(/'/g, '"')); } catch (e) { return [x.matchup]; } })() : x.matchup })); G.nflp = nflp; [hs2, hs3, hs4].forEach((a) => (a || []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); }));
   G.sched = Array.isArray(sched) ? sched : [];
   G.troster = troster; G.news = news; G.table = table; G.nfltable = nfltable; G.tprof = tprof;
-  G.games = games; G.teams = teams; G.lineups = lineups; G.pgl = pgl; G.props = props; hs.forEach((r) => G.hs.set(String(r.id), r.img));
+  G.nbarate = await J('nbarate'); G.games = games; G.teams = fillRatings(teams); G.lineups = lineups; G.pgl = pgl; G.props = props; hs.forEach((r) => G.hs.set(String(r.id), r.img));
   await refreshLive();
   const t = todayLabel(); const days = [...new Set(G.games.map((g) => g.date))].filter((d) => dnum(d) >= dnum(t)).sort((a, b) => dnum(a) - dnum(b));
   S.day = /#tm/.test(location.hash) ? dayLabel(1) : days.includes(t) ? t : days[0] || [...new Set(G.games.map((g) => g.date))].sort((a, b) => dnum(b) - dnum(a))[0];
@@ -1314,7 +1394,7 @@ async function load() {
   let tick = 0; S.t0 = todayLabel();
   setInterval(async () => {
     tick++; await refreshLive();
-    if (tick % 20 === 0) { if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } } const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]); J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; }); if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = c; if (d.length) G.lineups = d; }
+    if (tick % 20 === 0) { if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } } const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]); J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; }); if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = fillRatings(c); if (d.length) G.lineups = d; }
     const t = todayLabel();
     if (t !== S.t0) { S.t0 = t; S.day = t; const gs = dayGames(); const wp = gs.find((x) => G.props.some((p) => p.game === x.id)); S.game = (wp || gs[0] || {}).id || null; S.pid = null; pickPlayer(); }
     render();
