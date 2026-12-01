@@ -18,9 +18,8 @@ on:
     - cron: '35 10 * * *'
     - cron: '50 21 * * *'
     - cron: '35 22 * * *'
-    # Prop top-ups (props only, The Odds API): 2:15 am and 5:45 am Sydney, to pick up players and lines the bookmakers add overnight
+    # Prop top-up (props only, The Odds API): 2:15 am Sydney, to pick up players and lines the bookmakers add overnight (the 5:45 am one was removed 2 Dec 2026 to save credits)
     - cron: '15 15 * * *'
-    - cron: '45 18 * * *'
     # Picks and stats (ESPN only, free: no Odds API credits, and Actions minutes are free on a public repo).
     # Main run 2:13 pm Sydney (AEDT; 1:13 pm in AEST) builds tomorrow's slate. GitHub usually starts runs 30-50 min late.
     # The later runs fetch whatever the main run could not reach, and refresh injuries and lineups: 4 pm, 6 pm, 8 pm, and 5 am (today's slate).
