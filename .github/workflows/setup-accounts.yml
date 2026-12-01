@@ -23,7 +23,7 @@ jobs:
           ID=$($W d1 list --json | jq -r '.[] | select(.name=="iqverdict") | .uuid')
           [ -n "$ID" ] || { echo "::error::could not find the database id"; exit 1; }
           echo "DATABASE_ID=$ID"
-          sed "s/00000000-0000-0000-0000-000000000000/$ID/" wrangler.toml.template > wrangler.setup.toml
+          sed "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml > wrangler.setup.toml
           $W d1 execute iqverdict --remote --config wrangler.setup.toml --file db/schema.sql
           H=$(printf '%s' "$INVITE_CODE" | tr '[:lower:]' '[:upper:]' | sha256sum | cut -d' ' -f1)
           echo "::add-mask::$H"
