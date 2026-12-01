@@ -675,7 +675,7 @@ function renderMenu() {
 }
 document.getElementById('burger').onclick = () => { const mn = document.getElementById('menu'); mn.hidden = !mn.hidden; document.getElementById('burger').setAttribute('aria-expanded', String(!mn.hidden)); };
 document.addEventListener('click', (e) => { const mn = document.getElementById('menu'); if (!mn.hidden && !e.target.closest('#menu') && !e.target.closest('#burger')) mn.hidden = true; });
-const SOCIAL = { instagram: 'https://www.instagram.com/iqverdict/', facebook: 'https://www.facebook.com/people/IQVerdict/61597190185660/', x: '', youtube: '' }; // add each page's address here when it exists
+const SOCIAL = { instagram: 'https://www.instagram.com/iqverdict/', facebook: 'https://www.facebook.com/people/IQVerdict/61597190185660/', x: 'https://x.com/IQVerdict', youtube: 'https://www.youtube.com/@IQVerdict' }; // add each page's address here when it exists
 const ICONS = {
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6"/>',
   facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5A.5.5 0 0 1 14.5 8z"/>',
