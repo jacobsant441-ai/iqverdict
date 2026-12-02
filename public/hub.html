@@ -237,7 +237,8 @@ const PLK = { date: 0, season: 1, team: 2, opp: 3, ha: 4, res: 5, score: 6, min:
 const VAL = { PTS: (g) => g.pts, REB: (g) => g.reb, AST: (g) => g.ast, '3PM': (g) => g.tpm, PRA: (g) => g.pts + g.reb + g.ast, PR: (g) => g.pts + g.reb, PA: (g) => g.pts + g.ast, RA: (g) => g.reb + g.ast, STL: (g) => g.stl, BLK: (g) => g.blk, SB: (g) => g.stl + g.blk, '2PM': (g) => g.fgm - g.tpm, DD: (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((v) => v >= 10).length >= 2 ? 1 : 0 };
 const LIVEKEY = { PTS: 'points', REB: 'rebounds', AST: 'assists', STL: 'steals', BLK: 'blocks' };
 const G = { user: null, ufcf: [], ufce: [], ufcd: [], ufcp: null, odds: [], fx: [], socp: [], nflg: [], nflinfo: [], nflp: [], sched: [], troster: [], news: [], table: [], nfltable: [], tprof: [], games: [], teams: [], lineups: [], pgl: [], props: [], hs: new Map(), live: [], box: [] };
-const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
+const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], fbl: 'Premier League', sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
+if (S.sport === 'epl' || S.sport === 'ucl') { S.fbl = S.sport === 'ucl' ? 'Champions League' : 'Premier League'; S.sport = 'fb'; } // soccer is two sections: Premier League (EPL) and Champions League (UCL)
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const add = (p, ...k) => { k.flat().forEach((c) => c != null && p.append(c)); return p; };
@@ -274,11 +275,11 @@ const plGames = (pid) => {
 const curSeason = (gs) => gs.reduce((m, g) => (g.season > m ? g.season : m), '');
 const nflSched = () => G.sched.filter((r) => r.sport === 'nfl').map((r) => ({ id: r.id, away: r.away, home: r.home, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, sched: true, nfl: G.nflg.find((x) => x.id === r.id) }));
 const nrm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(fc|afc|cf|ud|rc|rcd|sc|ac|as|ssc|us|fk|sk|fsv|tsg|vfb|vfl|1\.)\b/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
-const fbSched = () => G.sched.filter((r) => r.sport === 'fb').map((r) => ({ id: r.id, away: r.away, home: r.home, awayName: r.away_name, homeName: r.home_name, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, league: r.league, sched: true, fx: G.fx.find((f) => nrm(f.home) === nrm(r.home_name) && nrm(f.away) === nrm(r.away_name)) || G.fx.find((f) => (nrm(f.home).includes(nrm(r.home_name)) || nrm(r.home_name).includes(nrm(f.home))) && (nrm(f.away).includes(nrm(r.away_name)) || nrm(r.away_name).includes(nrm(f.away)))) }));
+const fbSched = () => G.sched.filter((r) => r.sport === 'fb' && r.league !== 'La Liga').map((r) => ({ id: r.id, away: r.away, home: r.home, awayName: r.away_name, homeName: r.home_name, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, league: r.league, sched: true, fx: G.fx.find((f) => nrm(f.home) === nrm(r.home_name) && nrm(f.away) === nrm(r.away_name)) || G.fx.find((f) => (nrm(f.home).includes(nrm(r.home_name)) || nrm(r.home_name).includes(nrm(f.home))) && (nrm(f.away).includes(nrm(r.away_name)) || nrm(r.away_name).includes(nrm(f.away)))) }));
 const gameRow = (id) => (isUfc() ? G.ufcf.find((f) => f.id === id) : isFb() ? fbSched().find((g) => g.id === id) : isNfl() ? nflSched().find((g) => g.id === id) : (G.games.find((g) => g.id === id) || schedGames().find((g) => g.id === id)));
 const schedGames = () => G.sched.filter((r) => r.sport === 'nba').map((r) => ({ id: r.id, away: r.away, home: r.home, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, sched: true }));
 const liveOf = (id) => (isFb() ? G.live.find((l) => l.sport === 'fb' && String(l.espn_id) === String(id).replace('FB-', '')) : G.live.find((l) => l.game_id === id && l.sport === (isNfl() ? 'nfl' : 'nba')));
-const dayGames = () => { if (isFb()) return fbSched().filter((g) => g.date === S.day).sort((a, b) => rank(a) - rank(b) || (a.league || '').localeCompare(b.league || '')); if (isNfl()) return nflSched().filter((g) => g.date === S.day).sort((a, b) => rank(a) - rank(b)); const have = G.games.filter((g) => g.date === S.day); const extra = schedGames().filter((g) => g.date === S.day && !have.some((h2) => h2.id === g.id)); return [...have, ...extra].sort((a, b) => rank(a) - rank(b)); };
+const dayGames = () => { if (isFb()) return fbSched().filter((g) => g.date === S.day && g.league === S.fbl).sort((a, b) => rank(a) - rank(b) || (a.league || '').localeCompare(b.league || '')); if (isNfl()) return nflSched().filter((g) => g.date === S.day).sort((a, b) => rank(a) - rank(b)); const have = G.games.filter((g) => g.date === S.day); const extra = schedGames().filter((g) => g.date === S.day && !have.some((h2) => h2.id === g.id)); return [...have, ...extra].sort((a, b) => rank(a) - rank(b)); };
 const rank = (g) => { const l = liveOf(g.id); return l && l.state === 'in' ? 0 : l && l.state === 'post' ? 2 : 1; };
 const spOf = (p) => p.sp || 'nba';
 const propsFor = (stat, game) => G.props.filter((p) => spOf(p) === S.sport && p.stat === stat && (!game || p.game === game)).sort((a, b) => (b.chance || 0) - (a.chance || 0));
@@ -730,7 +731,7 @@ function renderFoot() {
   const so = h('div', 'soc'); [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['x', 'X'], ['youtube', 'YouTube']].forEach(([k, t]) => { const u = SOCIAL[k]; const el = u && /^https:\/\//.test(u) ? h('a') : h('span'); if (u && /^https:\/\//.test(u)) { el.href = u; el.target = '_blank'; el.rel = 'noopener'; } else el.title = t + ' coming soon'; el.setAttribute('aria-label', t); el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; so.append(el); }); f.append(so);
   const lk = h('div', 'lk'); [['games', 'Home'], ['glossary', 'Glossary'], ['pricing', 'Pricing'], ['blog', 'Blog'], ['help', 'Help'], ['contact', 'Contact'], ['terms', 'T&C'], ['privacy', 'Privacy'], ['cookies', 'Cookies']].forEach(([k, t]) => { const b = h('button', null, t); b.onclick = () => { if (k === 'games') { S.page = 'games'; } else { S.page = 'info'; S.info = k; } window.scrollTo(0, 0); render(); }; lk.append(b); }); f.append(lk);
 }
-const SPORTS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['fb', 'Soccer'], ['ufc', 'UFC']];
+const SPORTS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['fb', 'Soccer'], ['ufc', 'UFC']]; // menu pages (injuries, news, standings) keep one Soccer chip
 function chipRow(items, cur, fn) { const c = h('div', 'chips l'); items.forEach(([k, t]) => { const b = h('button', 'chip' + (k === cur ? ' on' : ''), t); b.onclick = () => fn(k); c.append(b); }); return c; }
 function ago(iso) { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
 const CONTACT_EMAIL = 'IQVerdict@gmail.com';
@@ -838,7 +839,7 @@ function pageStandings(pg) {
     else if (S.sv === 'conf') ['East', 'West'].forEach((cf) => pg.append(tbl(cf + 'ern Conference', NBA_CONF[cf])));
     else Object.keys(NBA_DIVS).forEach((dv) => pg.append(tbl(dv + ' Division', NBA_DIVS[dv])));
   } else if (S.sp === 'fb') {
-    pg.append(chipRow(['Premier League', 'La Liga', 'Champions League'].map((x) => [x, x]), S.lg, (k) => { S.lg = k; render(); }));
+    pg.append(chipRow(['Premier League', 'Champions League'].map((x) => [x, x]), S.lg, (k) => { S.lg = k; render(); }));
     const l = G.table.filter((x) => x.league === S.lg).sort((a, b) => Number(a.rank) - Number(b.rank));
     pg.append(stTable(S.lg, ['Team', 'P', 'W', 'D', 'L', 'Pts'], l.map((x) => [{ t: x.team }, x.played, x.w, x.d, x.l, x.pts])));
   } else if (S.sp === 'nfl') {
@@ -865,19 +866,21 @@ function pageStandings(pg) {
 
 
 // ---------- sports bar + NFL
-const SPORT_TABS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['fb', 'Soccer'], ['ufc', 'UFC']];
+const SPORT_TABS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['epl', 'EPL'], ['ucl', 'UCL'], ['ufc', 'UFC']];
+const tabKey = () => (S.sport === 'fb' ? (S.fbl === 'Champions League' ? 'ucl' : 'epl') : S.sport);
 let socLogos = false;
 function ensureSocLogos(cb) { if (socLogos) return cb(); socLogos = true; let n = 0; ['logos_epl.js', 'logos_laliga.js', 'logos_ucl.js'].forEach((f) => { const sc = document.createElement('script'); sc.src = f + (HV && HV.logos[f] ? '?v=' + HV.logos[f] : ''); sc.onload = sc.onerror = () => { if (++n === 3) cb(); }; document.head.append(sc); }); }
 function setSport(k) {
+  if (k === 'epl' || k === 'ucl') { S.fbl = k === 'ucl' ? 'Champions League' : 'Premier League'; k = 'fb'; }
   S.sport = k; S.page = 'games'; S.view = 'team'; S.pid = null; S.q = ''; S.stat = k === 'nfl' ? 'RECYD' : k === 'fb' ? 'GOALS' : 'PTS';
   if (k === 'ufc') { ufcPick(); if (!G.ufcp) J('ufcp').then((x) => { G.ufcp = Array.isArray(x) ? x : []; J('hs_ufc').then((hs) => { (hs || []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); }); render(); }); }); }
   if (k === 'nba' || k === 'nfl' || k === 'fb') { let d = todayLabel(); S.day = d; let gs = dayGames(); for (let i = 1; i < 7 && !gs.length; i++) { S.day = dayLabel(i); gs = dayGames(); } if (!gs.length) S.day = d; S.game = (gs[0] || {}).id || null; pickPlayer(); }
   window.scrollTo(0, 0); render(); if (k === 'fb') ensureSocLogos(render);
 }
-function renderSports() { const el = document.getElementById('sports'); el.textContent = ''; SPORT_TABS.forEach(([k, t]) => { const b = h('button', S.sport === k ? 'on' : '', t); b.onclick = () => setSport(k); el.append(b); }); }
+function renderSports() { const el = document.getElementById('sports'); el.textContent = ''; SPORT_TABS.forEach(([k, t]) => { const b = h('button', tabKey() === k ? 'on' : '', t); b.onclick = () => setSport(k); el.append(b); }); }
 function renderSportMsg() {
   const m = document.getElementById('main'); m.textContent = '';
-  const name = { nrl: 'NRL', afl: 'AFL', fb: 'Soccer', ufc: 'UFC' }[S.sport]; const off = S.sport === 'nrl' || S.sport === 'afl';
+  const name = { nrl: 'NRL', afl: 'AFL', fb: S.fbl === 'Champions League' ? 'Champions League' : 'Premier League', ufc: 'UFC' }[S.sport]; const off = S.sport === 'nrl' || S.sport === 'afl';
   const d = h('div', 'card offc'); add(d, h('div', 'offb', off ? 'Off Season' : 'Coming soon'), h('h3', null, name), h('p', 'note', off ? 'The ' + name + ' is in its off-season. The 2027 season starts in March, and fixtures, live scores, ladders and player stats will appear here from round 1. You can still read ' + name + ' news from the menu at the top right.' : name + ' games are coming to this page next. Standings, news and injuries for ' + name + ' are already in the menu at the top right.'));
   m.append(d);
 }
