@@ -364,7 +364,7 @@ function render() {
   const g = gameRow(S.game);
   if (!g) { m.append(h('div', 'empty', S.day === dayLabel(1) ? "Tomorrow's games are added after the afternoon update (about 3 pm Sydney). Check back then." : 'No ' + (isUfc() ? 'UFC fights' : isFb() ? 'soccer' : isNfl() ? 'NFL' : 'NBA') + ' games on this day.')); return; }
   const v = h('div', 'view');
-  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
+  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', (!isUfc() && (liveOf(g.id) || {}).state === 'in') ? 'Box score' : 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
   const lv = liveOf(g.id);
   const live = lv ? h('div', 'note', lv.state === 'in' ? 'LIVE  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code + '  ' + (lv.status_text || '') : lv.state === 'post' ? 'Final  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code : '') : null;
   if (live && lv.state === 'in') { live.style.color = 'var(--red)'; live.style.fontWeight = '600'; }
