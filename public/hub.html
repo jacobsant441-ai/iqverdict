@@ -172,6 +172,8 @@ th.n,td.n{text-align:right}
 .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .tt .t{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif}
 .tt .t small{display:block;font:500 12px Barlow;color:var(--mut)}
+.tt.one{flex-wrap:nowrap}.tt.one .t{gap:8px;min-width:0}.tt.one .note{flex:none;text-align:center;font-size:12px;padding:0 4px}
+@media(max-width:560px){.tt.one .t{font-size:20px;gap:6px}.tt.one .t small{display:none}.tt.one .note{font-size:11px}}
 .lines{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}
 .lines .kv{min-width:0;align-items:flex-start}.lines .kv b{font-size:18px;white-space:nowrap}.lines .kv small{white-space:nowrap}
 @media(max-width:900px){.lines{justify-content:flex-start}}
@@ -224,6 +226,7 @@ const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const add = (p, ...k) => { k.flat().forEach((c) => c != null && p.append(c)); return p; };
+const flip = (d) => { const k = [...d.children].reverse(); d.textContent = ''; k.forEach((c) => d.append(c)); const nm = d.children[1]; if (nm) nm.style.textAlign = 'right'; return d; }; // home side of a score header: score, then team
 if (window.HUBV) document.documentElement.classList.add('gate'); // hidden until we know the visitor is signed in
 let HV = window.HUBV || null; // set by the website build (versions of every data file, logo files and the cloud live-score address); absent on the Mac
 const J = (n) => fetch(HV ? '/data/' + n + '.json?v=' + (HV.data[n] || '') : '/data/' + n + '.json').then((r) => r.json()).catch(() => []);
@@ -1055,8 +1058,8 @@ function renderFbTeam(m, g) {
 }
 function renderFbResults(m, g) {
   const lv = liveOf(g.id); if (!lv || lv.state === 'pre') { m.append(h('div', 'empty', 'The match centre appears once the game starts.')); return; }
-  const head = h('div', 'card'); const tt = h('div', 'tt'); const sd = (c, nm, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, nm), h('small', null, c)), h('span', null, sc)); return d; };
-  add(tt, sd(g.away, g.awayName, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || lv.clock || '') : lv.status_text || 'FINAL'), sd(g.home, g.homeName, lv.home_score)); head.append(tt); m.append(head);
+  const head = h('div', 'card'); const tt = h('div', 'tt one'); const sd = (c, nm, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, nm), h('small', null, c)), h('span', null, sc)); return d; };
+  add(tt, sd(g.away, g.awayName, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || lv.clock || '') : lv.status_text || 'FINAL'), flip(sd(g.home, g.homeName, lv.home_score))); head.append(tt); m.append(head);
   let ex = {}; try { ex = JSON.parse(lv.extra || '{}'); } catch (e) { /* none */ }
   const tm = (ex.teams || []); const A = tm.find((x) => x.ha === 'away'), B = tm.find((x) => x.ha === 'home');
   if (A && B) { const cmp = h('div', 'card'); add(cmp, h('h3', null, 'Match stats'));
@@ -1140,8 +1143,8 @@ function renderNflTeam(m, g) {
 function renderNflResults(m, g) {
   const lv = liveOf(g.id); const box = G.box.filter((b) => b.game_id === g.id && b.sport === 'nfl');
   if (!lv || lv.state === 'pre') { m.append(h('div', 'empty', 'The box score appears once the game starts.')); return; }
-  const head = h('div', 'card'); const tt = h('div', 'tt'); const sd = (c, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, c)), h('span', null, sc)); return d; };
-  add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), sd(lv.home_code, lv.home_score)); head.append(tt);
+  const head = h('div', 'card'); const tt = h('div', 'tt one'); const sd = (c, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, c)), h('span', null, sc)); return d; };
+  add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), flip(sd(lv.home_code, lv.home_score))); head.append(tt);
   try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr'); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT'))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 0, lv.away_score], [lv.home_code, 1, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* none */ }
   m.append(head);
   if (!box.length) { m.append(h('div', 'empty', 'Player stats for this game are not loaded yet.')); return; }
@@ -1340,9 +1343,9 @@ function renderUfcResult(m, f) {
 function renderResults(m, g) {
   const lv = liveOf(g.id); const box = G.box.filter((b) => b.game_id === g.id);
   if (!lv || lv.state === 'pre' || !box.length) { m.append(h('div', 'empty', 'The box score appears once the game starts.')); return; }
-  const head = h('div', 'card'); const tt = h('div', 'tt');
+  const head = h('div', 'card'); const tt = h('div', 'tt one');
   const sd = (c, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, gname(c)), h('small', null, c))); d.append(h('span', null, sc)); return d; };
-  add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), sd(lv.home_code, lv.home_score)); head.append(tt);
+  add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), flip(sd(lv.home_code, lv.home_score))); head.append(tt);
   try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr', null); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3)))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 0, lv.away_score], [lv.home_code, 1, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* no linescore */ }
   m.append(head);
   const stats = [...new Set(G.props.filter((p) => p.game === g.id).map((p) => p.stat))];
@@ -1386,7 +1389,7 @@ async function load() {
   const t = todayLabel(); const days = [...new Set(G.games.map((g) => g.date))].filter((d) => dnum(d) >= dnum(t)).sort((a, b) => dnum(a) - dnum(b));
   S.day = /#tm/.test(location.hash) ? dayLabel(1) : days.includes(t) ? t : days[0] || [...new Set(G.games.map((g) => g.date))].sort((a, b) => dnum(b) - dnum(a))[0];
   const gs = dayGames(); const withProps = gs.find((g) => G.props.some((p) => p.game === g.id));
-  S.game = (withProps || gs[0] || {}).id; const hg = /#game=([A-Z]+-[A-Z]+)/.exec(location.hash); if (hg && gameRow(hg[1])) S.game = hg[1]; if ((S.sport === 'nfl' || S.sport === 'fb' || S.sport === 'ufc') && !hg) { setSport(S.sport); if (/#players/.test(location.hash)) { S.view = 'players'; render(); } else if (/#results/.test(location.hash)) { S.view = 'results'; render(); } } else { pickPlayer(); render(); }
+  S.game = (withProps || gs[0] || {}).id; const hg = /#game=([A-Z]+-[A-Z]+)/.exec(location.hash); if (hg && gameRow(hg[1])) S.game = hg[1]; if ((S.sport === 'nfl' || S.sport === 'fb' || S.sport === 'ufc') && !hg) { setSport(S.sport); if (/#players/.test(location.hash)) { S.view = 'players'; render(); } else if (/#results/.test(location.hash)) { S.view = 'results'; render(); } } else { pickPlayer(); if (/#results/.test(location.hash)) S.view = 'results'; render(); }
   { const hi = /#info=(\w+)/.exec(location.hash); if (hi) { S.page = 'info'; S.info = hi[1]; render(); } }
   { const hp = /#profile=(\d+)/.exec(location.hash); if (hp) { S.page = 'profile'; S.pf = { pid: hp[1], sp: S.sport }; render(); } }
   if (/#dragtest/.test(location.hash)) setTimeout(() => { const hd = [...document.querySelectorAll('.chart svg rect')].find((q) => q.style.cursor === 'ns-resize'); if (!hd) return; const r = hd.getBoundingClientRect(); const ev = (t, y) => new PointerEvent(t, { bubbles: true, clientX: r.left + 200, clientY: y, pointerId: 7 }); hd.dispatchEvent(ev('pointerdown', r.top + 16)); hd.dispatchEvent(ev('pointermove', r.top - 40)); hd.dispatchEvent(ev('pointerup', r.top - 40)); }, 1200);
