@@ -79,6 +79,7 @@ if (!hubPage.includes('window.HUBV')) throw new Error('hub.html: could not injec
 fs.writeFileSync(path.join(OUT, 'hub.html'), hubPage);
 const hubIndex = hubPage.replace('<link rel="apple-touch-icon"', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon"'); // the Hub is now the main page
 copy('welcome.html'); // the front page for signed-out visitors
+copy('404.html'); // shown for addresses that do not exist
 if (fs.existsSync(path.join(PUB, 'img'))) copyTree('img');
 // The page's own script files (loaded after the main page script, in this order).
 const PAGE_JS = ['player.js', 'games.js', 'edges.js', 'fbpicks.js', 'standings.js'];

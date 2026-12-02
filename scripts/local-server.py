@@ -8,7 +8,8 @@ cached for CACHE_SECONDS so the page's 30 s refresh never hammers BigQuery.
 
 Run:  python3 scripts/local-server.py          (PORT=8080 to change the port)
 """
-import json, os, subprocess, sys, threading, time
+import json
+import os, os, subprocess, sys, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -90,6 +91,19 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception as e:
                     sys.stderr.write(f"[live] {name}: {e}\n")
                     return self._json([])  # page treats no rows as nothing live
+        # Same addresses as the live site: the Hub is the main page, /hub and /welcome work without .html, and a missing page shows the 404 page.
+        query_part = self.path[len(path):]
+        alias = {"/": "/hub.html", "/index.html": "/hub.html", "/hub": "/hub.html", "/welcome": "/welcome.html"}
+        if path in alias:
+            self.path = alias[path] + query_part
+        elif not os.path.isfile(self.translate_path(path)) and not path.startswith("/api/"):
+            page = (ROOT / "404.html").read_bytes() if (ROOT / "404.html").exists() else b"Not found"
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+            return
         return super().do_GET()
 
     def list_directory(self, path):
