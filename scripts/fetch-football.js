@@ -28,7 +28,7 @@ const DAY = 86400000;
       const code = U.SOC_CODE[e.team.abbreviation] || e.team.abbreviation;
       const name = oldNames.get(code) || e.team.displayName;
       clubs.set(e.team.id, { id: e.team.id, code, name, rank: s.R, lg: L.slug });
-      return { league: L.name, rank: s.R, abbr: code, team: name, played: s.GP, w: s.W, d: s.D, l: s.L, pts: s.P, ppg: s.GP ? Math.round((s.P / s.GP) * 100) / 100 : 0 };
+      return { league: L.name, rank: s.R, abbr: code, team: name, played: s.GP, w: s.W, d: s.D, l: s.L, pts: s.P, gf: s.F, ga: s.A, gd: s.GD, ppg: s.GP ? Math.round((s.P / s.GP) * 100) / 100 : 0 };
     }).sort((a, b) => a.rank - b.rank);
     table = [...table.filter((r) => r.league !== L.name), ...rows];
 

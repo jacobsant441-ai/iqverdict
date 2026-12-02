@@ -238,7 +238,7 @@ const PLK = { date: 0, season: 1, team: 2, opp: 3, ha: 4, res: 5, score: 6, min:
 const VAL = { PTS: (g) => g.pts, REB: (g) => g.reb, AST: (g) => g.ast, '3PM': (g) => g.tpm, PRA: (g) => g.pts + g.reb + g.ast, PR: (g) => g.pts + g.reb, PA: (g) => g.pts + g.ast, RA: (g) => g.reb + g.ast, STL: (g) => g.stl, BLK: (g) => g.blk, SB: (g) => g.stl + g.blk, '2PM': (g) => g.fgm - g.tpm, DD: (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((v) => v >= 10).length >= 2 ? 1 : 0 };
 const LIVEKEY = { PTS: 'points', REB: 'rebounds', AST: 'assists', STL: 'steals', BLK: 'blocks' };
 const G = { user: null, ufcf: [], ufce: [], ufcd: [], ufcp: null, odds: [], fx: [], socp: [], nflg: [], nflinfo: [], nflp: [], sched: [], troster: [], news: [], table: [], nfltable: [], tprof: [], games: [], teams: [], lineups: [], pgl: [], props: [], hs: new Map(), live: [], box: [] };
-const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], fbl: 'Premier League', sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
+const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], fbl: 'Premier League', sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
 if (S.sport === 'epl' || S.sport === 'ucl') { S.fbl = S.sport === 'ucl' ? 'Champions League' : 'Premier League'; S.sport = 'fb'; } // soccer is two sections: Premier League (EPL) and Champions League (UCL)
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -733,7 +733,8 @@ function renderFoot() {
   const so = h('div', 'soc'); [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['x', 'X'], ['youtube', 'YouTube']].forEach(([k, t]) => { const u = SOCIAL[k]; const el = u && /^https:\/\//.test(u) ? h('a') : h('span'); if (u && /^https:\/\//.test(u)) { el.href = u; el.target = '_blank'; el.rel = 'noopener'; } else el.title = t + ' coming soon'; el.setAttribute('aria-label', t); el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; so.append(el); }); f.append(so);
   const lk = h('div', 'lk'); [['games', 'Home'], ['glossary', 'Glossary'], ['pricing', 'Pricing'], ['blog', 'Blog'], ['help', 'Help'], ['contact', 'Contact'], ['terms', 'T&C'], ['privacy', 'Privacy'], ['cookies', 'Cookies']].forEach(([k, t]) => { const b = h('button', null, t); b.onclick = () => { if (k === 'blog') { location.href = '/blog/'; return; } if (k === 'games') { S.page = 'games'; } else { S.page = 'info'; S.info = k; } window.scrollTo(0, 0); render(); }; lk.append(b); }); f.append(lk);
 }
-const SPORTS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['fb', 'Soccer'], ['ufc', 'UFC']]; // menu pages (injuries, news, standings) keep one Soccer chip
+const SPORTS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['epl', 'EPL'], ['ucl', 'UCL'], ['ufc', 'UFC']]; // menu pages (injuries, news, standings)
+const spk = () => (S.sp === 'epl' || S.sp === 'ucl' || S.sp === 'fb' ? 'fb' : S.sp), lgOf = () => (S.sp === 'ucl' ? 'Champions League' : 'Premier League');
 function chipRow(items, cur, fn) { const c = h('div', 'chips l'); items.forEach(([k, t]) => { const b = h('button', 'chip' + (k === cur ? ' on' : ''), t); b.onclick = () => fn(k); c.append(b); }); return c; }
 function ago(iso) { const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
 const CONTACT_EMAIL = 'IQVerdict@gmail.com';
@@ -773,6 +774,7 @@ function renderOther() {
   if (S.page === 'info' && S.info === 'contact') { renderContact(pg); return; }
   if (S.page === 'info') { const it = INFO[S.info] || INFO.help; pg.classList.add('info'); pg.append(h('h1', null, it[0])); it[1].forEach(([a, b]) => { if (a) pg.append(h('h2', null, a)); pg.append(h('p', null, b)); }); return; }
   pg.append(h('h1', null, S.page === 'injuries' ? 'Injuries' : S.page === 'news' ? 'News' : 'Standings'));
+  if (S.sp === 'fb') S.sp = S.fbl === 'Champions League' ? 'ucl' : 'epl';
   pg.append(chipRow(SPORTS, S.sp, (k) => { S.sp = k; render(); }));
   if (S.page === 'injuries') pageInjuries(pg); else if (S.page === 'news') pageNews(pg); else pageStandings(pg);
 }
@@ -789,8 +791,8 @@ function injRow(i, showAvg) {
 const stCol = (st) => (st === 'Out' || st === 'Injured Reserve' ? 'r' : st === 'Questionable' || st === 'Doubtful' ? 'a' : 'm');
 function pageInjuries(pg) {
   pg.append(chipRow([['all', 'All'], ['Out', 'Out'], ['Questionable', 'Questionable'], ['Day-To-Day', 'Day-to-day']], S.ist, (k) => { S.ist = k; render(); }));
-  if (!['nba', 'fb', 'nfl'].includes(S.sp)) { pg.append(h('div', 'empty', S.sp.toUpperCase() + ' injuries are listed when the season is running.')); return; }
-  const teams = G.troster.filter((r) => r.sp === S.sp).sort((a, b) => a.code.localeCompare(b.code)); let any = false;
+  if (!['nba', 'epl', 'ucl', 'nfl'].includes(S.sp)) { pg.append(h('div', 'empty', S.sp.toUpperCase() + ' injuries are listed when the season is running.')); return; }
+  const lgCodes = spk() === 'fb' ? new Set(G.table.filter((x) => x.league === lgOf()).map((x) => x.abbr)) : null; const teams = G.troster.filter((r) => r.sp === spk() && (!lgCodes || lgCodes.has(r.code))).sort((a, b) => a.code.localeCompare(b.code)); let any = false;
   teams.forEach((t) => {
     const inj = (t.inj || []).filter((i) => S.ist === 'all' || i[3] === S.ist || (S.ist === 'Out' && i[3] === 'Injured Reserve')); if (!inj.length) return; any = true;
     const d = h('div', 'tcard'); add(d, add(h('div', 'th'), logo(t.code, 's'), h('span', null, t.code), h('small', null, inj.length + (inj.length === 1 ? ' player' : ' players'))));
@@ -800,7 +802,7 @@ function pageInjuries(pg) {
   if (!any) pg.append(h('div', 'empty', 'No injuries listed.'));
 }
 function pageNews(pg) {
-  const l = G.news.filter((n) => n.sp === S.sp).sort((a, b) => Date.parse(b.published) - Date.parse(a.published)).slice(0, 30);
+  const l = G.news.filter((n) => n.sp === spk() && (spk() !== 'fb' || n.league === lgOf())).sort((a, b) => Date.parse(b.published) - Date.parse(a.published)).slice(0, 30);
   l.forEach((n) => { const a = h('a', 'nrow'); a.href = /^https:\/\//.test(n.link) ? n.link : '#'; a.target = '_blank'; a.rel = 'noopener'; const t = h('div'); add(t, h('b', null, n.headline), h('p', null, (n.desc || '').slice(0, 160)), h('small', null, (n.league || '') + ' · ' + ago(n.published))); const im = document.createElement('img'); im.src = /^https:\/\//.test(n.img || '') ? n.img : ''; im.alt = ''; im.loading = 'lazy'; add(a, t, im); pg.append(a); });
   if (!l.length) pg.append(h('div', 'empty', S.sp === 'nrl' || S.sp === 'afl' ? S.sp.toUpperCase() + ' is in the off-season. News appears here as it comes in.' : 'No news yet.'));
 }
@@ -840,10 +842,10 @@ function pageStandings(pg) {
     if (S.sv === 'league') pg.append(tbl('NBA league table', [...NBA_CONF.East, ...NBA_CONF.West]));
     else if (S.sv === 'conf') ['East', 'West'].forEach((cf) => pg.append(tbl(cf + 'ern Conference', NBA_CONF[cf])));
     else Object.keys(NBA_DIVS).forEach((dv) => pg.append(tbl(dv + ' Division', NBA_DIVS[dv])));
-  } else if (S.sp === 'fb') {
-    pg.append(chipRow(['Premier League', 'Champions League'].map((x) => [x, x]), S.lg, (k) => { S.lg = k; render(); }));
+  } else if (S.sp === 'epl' || S.sp === 'ucl') {
+    S.lg = lgOf();
     const l = G.table.filter((x) => x.league === S.lg).sort((a, b) => Number(a.rank) - Number(b.rank));
-    pg.append(stTable(S.lg, ['Team', 'P', 'W', 'D', 'L', 'Pts'], l.map((x) => [{ t: x.team }, x.played, x.w, x.d, x.l, x.pts])));
+    pg.append(stTable(S.lg, ['Team', 'P', 'W', 'D', 'L', 'GF', 'GA', 'GD', 'Pts'], l.map((x) => [{ t: x.team }, x.played, x.w, x.d, x.l, x.gf == null ? '-' : x.gf, x.ga == null ? '-' : x.ga, x.gd == null ? '-' : (x.gd > 0 ? '+' + x.gd : x.gd), x.pts])));
   } else if (S.sp === 'nfl') {
     pg.append(sv());
     const tbl = (title, codes) => { const l = codes.map((c) => G.nfltable.find((t) => t.team === c)).filter(Boolean).sort((a, b) => { const A = String(a.record).split('-').map(Number), B = String(b.record).split('-').map(Number); return (B[0] - A[0]) || (A[1] - B[1]); }); return stTable(title, ['Team', 'W-L', 'PF', 'PA', 'Streak'], l.map((x) => [{ t: x.name.split(' ').slice(-1)[0] + ' (' + x.team + ')', logo: x.team, sp: 'nfl' }, x.record, fix(x.pf), fix(x.pa), x.streak])); };
@@ -1025,7 +1027,12 @@ function renderFbPlayers(m, g) {
 }
 
 const pctOf = (v) => { const m = /^(\d+)\/(\d+)$/.exec(String(v || '')); return m ? (100 * Number(m[1])) / Number(m[2]) : null; };
-function fbProf(c) { return G.tprof.find((x) => x.sp === 'fb' && x.code === c); }
+const fbNameOf = (c) => { const r = G.sched.find((x) => x.sport === 'fb' && (x.away === c || x.home === c)); return r ? (r.away === c ? r.away_name : r.home_name) : ''; };
+function fbProf(c) {
+  const t = G.tprof.find((x) => x.sp === 'fb' && x.code === c); if (t) return t;
+  const n = nrm(fbNameOf(c)); if (!n) return undefined;
+  return G.tprof.find((x) => x.sp === 'fb' && (nrm(x.name) === n || nrm(x.short) === n)) || G.tprof.find((x) => x.sp === 'fb' && (n.includes(nrm(x.short)) || n.includes(nrm(x.name)) || nrm(x.name).includes(n)));
+}
 function fbMarkets(g) {
   const hn = nrm(g.homeName), an = nrm(g.awayName); const rows = G.odds.filter((r) => r.sp === 'fb' && nrm(r.match).includes(hn) && nrm(r.match).includes(an)); if (!rows.length) return null;
   const pk = (f) => rows.find((r) => r.market === 'Winner' && f(r)); const hm = pk((r) => !/draw/i.test(r.pick) && nrm(r.pick).includes(hn)), aw = pk((r) => !/draw/i.test(r.pick) && nrm(r.pick).includes(an)), dr = pk((r) => /draw/i.test(r.pick));
@@ -1095,7 +1102,7 @@ function cmpToggle() {
   return sm;
 }
 function l5Of(c) {
-  const t = G.tprof.find((x) => x.sp === S.sport && x.code === c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => x[5] === 'W' || x[5] === 'L').slice(0, 5) : [];
+  const t = S.sport === 'fb' ? fbProf(c) : G.tprof.find((x) => x.sp === S.sport && x.code === c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => x[5] === 'W' || x[5] === 'L').slice(0, 5) : [];
   if (!gs.length) return null; const n = gs.length, f = gs.map((x) => Number(x[6])), a = gs.map((x) => Number(x[7])); const sum = (l) => l.reduce((p, v) => p + v, 0);
   return { n, ppg: sum(f) / n, papg: sum(a) / n, margin: (sum(f) - sum(a)) / n, total: (sum(f) + sum(a)) / n, wins: gs.filter((x) => x[5] === 'W').length, hi: Math.max(...f), lo: Math.min(...f) };
 }
@@ -1126,7 +1133,7 @@ function injAllCard(g) {
   return d;
 }
 function recentCard(c) {
-  const t = G.tprof.find((x) => x.sp === S.sport && x.code === c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => x[5] === 'W' || x[5] === 'L' || (isFb() && x[5] === 'D')).slice(0, 5) : [];
+  const t = S.sport === 'fb' ? fbProf(c) : G.tprof.find((x) => x.sp === S.sport && x.code === c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => x[5] === 'W' || x[5] === 'L' || (isFb() && x[5] === 'D')).slice(0, 5) : [];
   const d = h('div', 'card'); const w = gs.filter((x) => x[5] === 'W').length; const dr = gs.filter((x) => x[5] === 'D').length;
   add(d, add(h('h3', null, c + ' last 5 games'), h('small', null, gs.length ? (isFb() ? w + 'W ' + dr + 'D ' + (gs.length - w - dr) + 'L' : w + '-' + (gs.length - w)) + ' · avg ' + fix(gs.reduce((a, x) => a + Number(x[6]), 0) / gs.length) + ' scored, ' + fix(gs.reduce((a, x) => a + Number(x[7]), 0) / gs.length) + ' allowed' : '')));
   if (!gs.length) { d.append(h('div', 'note', 'No recent games listed.')); return d; }

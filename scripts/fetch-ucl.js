@@ -172,14 +172,14 @@ async function uclMain() {
     used.add(code);
     const s = Object.fromEntries(e.stats.map((x) => [x.abbreviation, x.value]));
     const logos = (info && info.team && info.team.logos) || t.logos || [];
-    teams.push({ id: t.id, code, name, lg: lg || 'uefa.champions', domestic: isDomestic, rank: s.R, played: s.GP, w: s.W, d: s.D, l: s.L, pts: s.P, gd: s.GD, logos: logos.map((l) => ({ href: l.href, rel: l.rel })) });
+    teams.push({ id: t.id, code, name, lg: lg || 'uefa.champions', domestic: isDomestic, rank: s.R, played: s.GP, w: s.W, d: s.D, l: s.L, pts: s.P, gf: s.F, ga: s.A, gd: s.GD, logos: logos.map((l) => ({ href: l.href, rel: l.rel })) });
   }
-  write('ucl_teams.json', teams.map(({ rank, played, w, d, l, pts, gd, ...t }) => t));
+  write('ucl_teams.json', teams.map(({ rank, played, w, d, l, pts, gf, ga, gd, ...t }) => t));
   const byId = new Map(teams.map((t) => [t.id, t]));
   console.log(`${teams.length} clubs; ${teams.filter((t) => !t.domestic).length} outside the Premier League and La Liga`);
 
   // 2. League phase table.
-  write('table.json', [...table, ...teams.map((t) => ({ league: LEAGUE, rank: t.rank, abbr: t.code, team: t.name, played: t.played, w: t.w, d: t.d, l: t.l, pts: t.pts, ppg: t.played ? Math.round((t.pts / t.played) * 100) / 100 : 0 }))]);
+  write('table.json', [...table, ...teams.map((t) => ({ league: LEAGUE, rank: t.rank, abbr: t.code, team: t.name, played: t.played, w: t.w, d: t.d, l: t.l, pts: t.pts, gf: t.gf, ga: t.ga, gd: t.gd, ppg: t.played ? Math.round((t.pts / t.played) * 100) / 100 : 0 }))]);
 
   // 3. Matches by month around today: last finished matchday and the next one.
   const now = new Date(), months = [-1, 0, 1, 2].map((k) => { const d = new Date(now.getFullYear(), now.getMonth() + k, 1); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`; });
