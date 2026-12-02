@@ -188,7 +188,7 @@ th.n,td.n{text-align:right}
 .ptr{position:fixed;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center;background:#0b0c0e;color:var(--mut);font:600 13px Barlow,sans-serif;letter-spacing:.04em;transform:translateY(-100%);z-index:60;pointer-events:none;border-bottom:1px solid var(--line)}
 html,body{overscroll-behavior-y:contain}
 .tt.one{flex-wrap:nowrap}.tt.one .t{gap:8px;min-width:0}.tt.one .note{flex:none;text-align:center;font-size:12px;padding:0 4px}
-@media(max-width:560px){.tt.one .t{font-size:22px;gap:6px;flex:1 1 0;min-width:0}.tt.one .t div:has(small) span{display:none}.tt.one .t small{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--fg)}.tt.one .note{font-size:11px;padding:0 10px;white-space:nowrap}.tt.one{gap:6px}}
+@media(max-width:560px){.tt.one .t{font-size:22px;gap:6px;flex:1 1 0;min-width:0}.tt.one .t div:has(small) span{display:none}.tt.one .t small{display:block;font:700 22px "Barlow Condensed",sans-serif;color:var(--fg)}.tt.one .note{font-size:11px;padding:0 8px;white-space:nowrap;text-align:center}.tt.one{gap:6px}}
 @media(max-width:700px){.tt.fight{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:14px}.tt.fight>:nth-child(1){order:1}.tt.fight>:nth-child(3){order:2}.tt.fight>:nth-child(2){order:3;text-align:left}}
 .lines{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}
 .lines .kv{min-width:0;align-items:flex-start}.lines .kv b{font-size:18px;white-space:nowrap}.lines .kv small{white-space:nowrap}
@@ -243,7 +243,7 @@ if (S.sport === 'epl' || S.sport === 'ucl') { S.fbl = S.sport === 'ucl' ? 'Champ
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const add = (p, ...k) => { k.flat().forEach((c) => c != null && p.append(c)); return p; };
-const flip = (d) => { const k = [...d.children].reverse(); d.textContent = ''; k.forEach((c) => d.append(c)); const nm = d.children[1]; if (nm) nm.style.textAlign = 'right'; return d; }; // home side of a score header: score, then team
+const flip = (d) => { const k = [...d.children].reverse(); d.textContent = ''; k.forEach((c) => d.append(c)); const nm = d.children[1]; if (nm) nm.style.textAlign = 'right'; d.style.justifyContent = 'flex-end'; return d; }; // home side of a score header: score, then team
 if (window.HUBV) document.documentElement.classList.add('gate'); // hidden until we know the visitor is signed in
 let HV = window.HUBV || null; // set by the website build (versions of every data file, logo files and the cloud live-score address); absent on the Mac
 const J = (n) => fetch(HV ? '/data/' + n + '.json?v=' + (HV.data[n] || '') : '/data/' + n + '.json').then((r) => r.json()).catch(() => []);
