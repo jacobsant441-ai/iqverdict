@@ -59,6 +59,8 @@ label{display:block;margin:10px 0 4px;color:var(--mut);font:600 12px Barlow;lett
 input{width:100%;background:#000;border:1px solid #2a2d33;border-radius:9px;color:var(--fg);padding:12px;font:inherit;font-size:16px}
 input:focus{outline:2px solid var(--green);outline-offset:0}
 .err{min-height:20px;color:var(--red);margin:10px 0 0;font-size:14px}
+.err.ok{color:var(--green,#2fd16b)}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .go{width:100%;margin-top:8px;padding:14px;border-radius:10px;background:var(--green);color:#04130a;font:700 17px Barlow}.go:disabled{opacity:.6}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 @media(max-width:760px){.feats{grid-template-columns:minmax(0,1fr)}.split,.split.rev,.split:has(.phone){grid-template-columns:minmax(0,1fr);gap:18px}.split.rev .shot{order:2}.hero{padding-top:34px}}
@@ -128,12 +130,13 @@ input:focus{outline:2px solid var(--green);outline-offset:0}
   <form id="f" novalidate>
     <div id="f-name"><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Shown at the top of the app"></div>
     <label for="email">Email</label><input id="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@example.com">
-    <label for="pass">Password</label><input id="pass" type="password" placeholder="">
+    <div id="f-pass"><label for="pass" id="l-pass">Password</label><input id="pass" type="password" placeholder=""></div>
     <div id="f-inv"><label for="inv">Invite code</label><input id="inv" autocomplete="off" autocapitalize="characters" placeholder="From the person who invited you"></div>
     <p class="err" id="err" role="alert"></p>
     <button class="go" id="go" type="submit">Sign in</button>
     <p class="note" id="n-up">By creating an account you confirm you are 18 or over.</p>
-    <p class="note" id="n-in">Forgot your password? Email IQVerdict@gmail.com and we will help.</p>
+    <p class="note" id="n-in"><button type="button" class="lnk" id="fp">Forgot your password?</button></p>
+    <p class="note" id="n-fp"><button type="button" class="lnk" id="bk">Back to sign in</button></p>
   </form>
 </div></div>
 
@@ -142,31 +145,37 @@ input:focus{outline:2px solid var(--green);outline-offset:0}
   var $ = function (i) { return document.getElementById(i); };
   var next = (/[?&]next=(\w+)/.exec(location.search) || [0, ''])[1];
   var mode = 'in';
+  var resetToken = (/[?&]reset=([a-f0-9]{64})/.exec(location.search) || [0, ''])[1];
   function setMode(m) {
     mode = m; $('t-in').className = m === 'in' ? 'on' : ''; $('t-up').className = m === 'up' ? 'on' : '';
+    var fg = m === 'forgot', rs = m === 'reset'; $('f-pass').style.display = fg ? 'none' : ''; $('email').previousElementSibling.style.display = rs ? 'none' : ''; $('email').style.display = rs ? 'none' : ''; $('n-fp').style.display = fg ? '' : 'none'; $('err').className = 'err';
+    document.querySelector('.tabs').style.display = fg || rs ? 'none' : ''; $('l-pass').textContent = rs ? 'New password' : 'Password';
     $('f-name').style.display = m === 'up' ? '' : 'none'; $('f-inv').style.display = m === 'up' ? '' : 'none';
     $('n-up').style.display = m === 'up' ? '' : 'none'; $('n-in').style.display = m === 'in' ? '' : 'none';
-    $('pass').placeholder = m === 'up' ? 'At least 10 characters' : ''; $('pass').autocomplete = m === 'up' ? 'new-password' : 'current-password';
-    $('go').textContent = m === 'up' ? 'Create account' : 'Sign in'; $('err').textContent = '';
+    $('pass').placeholder = m === 'up' || rs ? 'At least 10 characters' : ''; $('pass').autocomplete = m === 'up' || rs ? 'new-password' : 'current-password';
+    $('go').textContent = m === 'up' ? 'Create account' : fg ? 'Send reset link' : rs ? 'Set new password' : 'Sign in'; $('err').textContent = '';
   }
-  function open(m) { setMode(m); $('scrim').className = 'scrim on'; setTimeout(function () { $(m === 'up' ? 'name' : 'email').focus(); }, 50); }
+  function open(m) { setMode(m); $('scrim').className = 'scrim on'; setTimeout(function () { $(m === 'up' ? 'name' : m === 'reset' ? 'pass' : 'email').focus(); }, 50); }
   function close() { $('scrim').className = 'scrim'; }
   $('b-in').onclick = $('c-in').onclick = function () { open('in'); };
   $('b-up').onclick = $('c-up').onclick = function () { open('up'); };
+  $('fp').onclick = function () { setMode('forgot'); $('email').focus(); }; $('bk').onclick = function () { setMode('in'); };
   $('t-in').onclick = function () { setMode('in'); }; $('t-up').onclick = function () { setMode('up'); };
   $('x').onclick = close; $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   $('f').onsubmit = function (e) {
     e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
-    var body = mode === 'up' ? { email: $('email').value, name: $('name').value, password: $('pass').value, invite: $('inv').value } : { email: $('email').value, password: $('pass').value };
-    fetch(mode === 'up' ? '/api/signup' : '/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    var body = mode === 'up' ? { email: $('email').value, name: $('name').value, password: $('pass').value, invite: $('inv').value } : mode === 'forgot' ? { email: $('email').value } : mode === 'reset' ? { token: resetToken, password: $('pass').value } : { email: $('email').value, password: $('pass').value };
+    var isForgot = mode === 'forgot';
+    fetch(mode === 'up' ? '/api/signup' : mode === 'forgot' ? '/api/forgot' : mode === 'reset' ? '/api/reset' : '/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) { $('go').disabled = false; if (!res.ok) { $('err').textContent = (res.j && res.j.error) || 'Something went wrong. Try again.'; return; } location.replace(next === 'hub' ? '/hub' : '/'); })
+      .then(function (res) { $('go').disabled = false; if (!res.ok) { $('err').textContent = (res.j && res.j.error) || 'Something went wrong. Try again.'; return; } if (isForgot) { $('err').className = 'err ok'; $('err').textContent = (res.j && res.j.message) || 'If that email has an account, we have sent a reset link.'; return; } location.replace(next === 'hub' ? '/hub' : '/'); })
       .catch(function () { $('go').disabled = false; $('err').textContent = 'Could not reach the site. Check your connection and try again.'; });
   };
   // Already signed in? Skip this page.
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.user) location.replace(next === 'hub' ? '/hub' : '/'); }).catch(function () {});
   if (/[?&]signup=1/.test(location.search)) open('up');
+  if (resetToken) { open('reset'); history.replaceState(null, '', '/welcome'); }
 })();
 </script>
 </body>
