@@ -42,7 +42,7 @@ async function getJson(url) {
         for (const e of j.events || []) {
           const c = e.competitions && e.competitions[0]; if (!c) continue;
           const st = (c.status || e.status || {}).type || {};
-          if (st.state && st.state !== 'pre') continue; // live or finished: grade.js / history handle those
+          if (st.state && st.state !== 'pre' && L.sp !== 'fb') continue; // live or finished: grade.js / history handle those (soccer has no other list, so its games stay on the day while live and for 3 hours after kick-off)
           if (new Date(e.date).getTime() < now - 3 * 3600000) continue;
           const A = c.competitors.find((x) => x.homeAway === 'away'), H = c.competitors.find((x) => x.homeAway === 'home'); if (!A || !H) continue;
           const map = L.sp === 'nba' ? NBA_CODE : L.sp === 'nfl' ? NFL_CODE : {};
