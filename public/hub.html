@@ -282,6 +282,7 @@ const fbSched = () => G.sched.filter((r) => r.sport === 'fb' && r.league !== 'La
 const gameRow = (id) => (isUfc() ? G.ufcf.find((f) => f.id === id) : isFb() ? fbSched().find((g) => g.id === id) : isNfl() ? nflSched().find((g) => g.id === id) : (G.games.find((g) => g.id === id) || schedGames().find((g) => g.id === id)));
 const schedGames = () => G.sched.filter((r) => r.sport === 'nba').map((r) => ({ id: r.id, away: r.away, home: r.home, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, sched: true }));
 const liveOf = (id) => (isFb() ? G.live.find((l) => l.sport === 'fb' && String(l.espn_id) === String(id).replace('FB-', '')) : G.live.find((l) => l.game_id === id && l.sport === (isNfl() ? 'nfl' : 'nba')));
+const ufcLiveOf = (f) => G.live.find((l) => l.sport === 'ufc' && l.state === 'in' && ((nrm(l.away_name) === nrm(f.a) && nrm(l.home_name) === nrm(f.b)) || (nrm(l.away_name) === nrm(f.b) && nrm(l.home_name) === nrm(f.a)))) || null;
 const dayGames = () => { if (isFb()) return fbSched().filter((g) => g.date === S.day && g.league === S.fbl).sort((a, b) => rank(a) - rank(b) || (a.league || '').localeCompare(b.league || '')); if (isNfl()) return nflSched().filter((g) => g.date === S.day).sort((a, b) => rank(a) - rank(b)); const have = G.games.filter((g) => g.date === S.day); const extra = schedGames().filter((g) => g.date === S.day && !have.some((h2) => h2.id === g.id)); return [...have, ...extra].sort((a, b) => rank(a) - rank(b)); };
 const rank = (g) => { const l = liveOf(g.id); return l && l.state === 'in' ? 0 : l && l.state === 'post' ? 2 : 1; };
 const spOf = (p) => p.sp || 'nba';
@@ -387,7 +388,7 @@ function render() {
   const g = gameRow(S.game);
   if (!g) { m.append(h('div', 'empty', S.day === dayLabel(1) ? "Tomorrow's games are added after the afternoon update (about 3 pm Sydney). Check back then." : 'No ' + (isUfc() ? 'UFC fights' : isFb() ? 'soccer' : isNfl() ? 'NFL' : 'NBA') + ' games on this day.')); return; }
   const v = h('div', 'view');
-  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', (!isUfc() && (liveOf(g.id) || {}).state !== 'post') ? 'Box score' : 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
+  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', isUfc() ? (ufcLiveOf(g) ? 'Live' : 'Results') : (liveOf(g.id) || {}).state !== 'post' ? 'Box score' : 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
   const lv = liveOf(g.id);
   const live = lv ? h('div', 'note', lv.state === 'in' ? 'LIVE  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code + '  ' + (lv.status_text || '') : lv.state === 'post' ? 'Final  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code : '') : null;
   if (live && lv.state === 'in') { live.style.color = 'var(--red)'; live.style.fontWeight = '600'; }
@@ -1360,6 +1361,7 @@ function renderUfcFighters(m, f) {
   });
 }
 function renderUfcResult(m, f) {
+  const lvf = ufcLiveOf(f); if (lvf && f.status !== 'Final') { const c = h('div', 'card'); add(c, h('div', 'note', 'LIVE  ' + (lvf.status_text || '')), h('small', null, f.a + ' vs ' + f.b + ' · the result and fight stats appear once the fight is over.')); c.firstChild.style.color = 'var(--red)'; c.firstChild.style.fontWeight = '600'; m.append(c); return; }
   const d = G.ufcd.find((x) => x.id === f.id); if (f.status !== 'Final' || !d) { m.append(h('div', 'empty', 'The result and fight stats appear once the fight is over.')); return; }
   const head = h('div', 'card'); const tt = h('div', 't'); add(tt, add(h('div'), h('span', 'g', d.winner || f.result), h('small', null, (d.method || f.method || '') + ' · round ' + d.round + ' · ' + d.clock + ' · scheduled ' + d.scheduled_rounds + ' rounds'))); head.append(tt); m.append(head);
   const A = (d.a && d.a.stats) || {}, B = (d.b && d.b.stats) || {}; const cmp = h('div', 'card'); add(cmp, add(h('h3', null, 'Fight stats'), h('small', null, f.a + ' vs ' + f.b)));
