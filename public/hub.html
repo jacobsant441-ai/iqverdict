@@ -189,6 +189,7 @@ th.n,td.n{text-align:right}
 html,body{overscroll-behavior-y:contain}
 .tt.one{flex-wrap:nowrap}.tt.one .t{gap:8px;min-width:0}.tt.one .note{flex:none;text-align:center;font-size:12px;padding:0 4px}
 @media(max-width:560px){.tt.one .t{font-size:20px;gap:6px}.tt.one .t small{display:none}.tt.one .note{font-size:11px}}
+@media(max-width:700px){.tt.fight{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:14px}.tt.fight>:nth-child(1){order:1}.tt.fight>:nth-child(3){order:2}.tt.fight>:nth-child(2){order:3;text-align:left}}
 .lines{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}
 .lines .kv{min-width:0;align-items:flex-start}.lines .kv b{font-size:18px;white-space:nowrap}.lines .kv small{white-space:nowrap}
 @media(max-width:900px){.lines{justify-content:flex-start}}
@@ -1307,7 +1308,7 @@ function fullRecordCard(name) {
 }
 function renderUfcFight(m, f) {
   const ev = G.ufce.find((e) => e.id === f.event_id) || {}; const done = f.status === 'Final';
-  const head = h('div', 'card'); const tt = h('div', 'tt');
+  const head = h('div', 'card'); const tt = h('div', 'tt fight');
   const sd = (n, rec, role, win) => { const d = h('div', 't'); const ph = fighterOf(n); add(d, ph ? avatar(ph.id, n) : null, add(h('div'), h('span', win ? 'g' : null, n), h('small', null, rec + ' · ' + role))); return d; };
   add(tt, sd(f.a, f.a_rec, 'Red corner', done && f.result === f.a), h('div', 'note', f.weight + (f.title === true || f.title === 'True' ? ' title fight' : '') + ' · ' + f.rounds + ' rounds'), sd(f.b, f.b_rec, 'Blue corner', done && f.result === f.b)); head.append(tt);
   const kv = (l, v, c) => add(h('div', 'kv'), h('small', null, l), h('b', c || '', v)); const ln = h('div', 'lines'); ln.style.marginTop = '12px';
@@ -1411,8 +1412,8 @@ async function softRefresh() {
   const inScrolled = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0) return true; } return false; };
   const park = () => { bar.style.transition = 'transform .2s'; bar.style.transform = 'translateY(-100%)'; };
   addEventListener('touchstart', (e) => { if (busy || window.scrollY > 0 || e.touches.length !== 1 || inScrolled(e.target)) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; bar.style.transition = 'none'; }, { passive: true });
-  addEventListener('touchmove', (e) => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; if (dy <= 0 || Math.abs(t.clientX - x0) > dy) { if (dy <= 0) { y0 = null; park(); } return; } bar.textContent = dy > 70 ? 'Release to refresh' : 'Pull to refresh'; bar.style.transform = 'translateY(' + (Math.min(dy, 90) - 44) + 'px)'; }, { passive: true });
-  addEventListener('touchend', async () => { if (y0 == null) return; const go = dy > 70; y0 = null; if (!go) { park(); return; } busy = true; bar.textContent = 'Refreshing...'; bar.style.transition = 'transform .2s'; bar.style.transform = 'translateY(0)'; try { await softRefresh(); } catch (e) { /* try again next pull */ } busy = false; bar.textContent = 'Updated'; setTimeout(park, 500); }, { passive: true });
+  addEventListener('touchmove', (e) => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; if (dy <= 0 || Math.abs(t.clientX - x0) > dy) { if (dy <= 0) { y0 = null; park(); } return; } if (dy < 40) { bar.style.transform = 'translateY(-100%)'; return; } bar.textContent = dy > 170 ? 'Release to refresh' : 'Keep pulling'; bar.style.transform = 'translateY(' + (Math.min((dy - 40) * 0.45, 70) - 44) + 'px)'; }, { passive: true });
+  addEventListener('touchend', async () => { if (y0 == null) return; const go = dy > 170; y0 = null; if (!go) { park(); return; } busy = true; bar.textContent = 'Refreshing...'; bar.style.transition = 'transform .2s'; bar.style.transform = 'translateY(0)'; try { await softRefresh(); } catch (e) { /* try again next pull */ } busy = false; bar.textContent = 'Updated'; setTimeout(park, 500); }, { passive: true });
 })();
 async function load() {
   checkAccount();
