@@ -253,7 +253,9 @@ const todayLabel = () => dayLabel(0);
 const isNfl = () => S.sport === 'nfl';
 const isFb = () => S.sport === 'fb';
 const isUfc = () => S.sport === 'ufc';
-const logo = (code, cls, spx) => { const nfl = spx ? (spx === 'nfl' || spx === 'fb') : (isNfl() || isFb()); const u = nfl ? (window.TEAM_LOGOS && TEAM_LOGOS[code]) : (window.NBA_LOGOS && NBA_LOGOS[code]); if (u) { const i = h('img', 'lg ' + (cls || '')); i.src = u; i.alt = code; return i; } return h('span', 'pill', code); };
+let socLogos = false;
+const SOCX = { BHA: 'BRI', CHE: 'CFC', LIV: 'LFC', MNC: 'MCI', MAN: 'MUN', CEL: 'RCC', RAY: 'RVC', BET: 'RBB', VAL: 'VCF' }; // ESPN codes -> our logo codes
+const logo = (code, cls, spx) => { const nfl = spx ? (spx === 'nfl' || spx === 'fb') : (isNfl() || isFb()); if (nfl && !socLogos && !(window.TEAM_LOGOS && TEAM_LOGOS[SOCX[code] || code])) setTimeout(() => ensureSocLogos(render), 0); const u = nfl ? (window.TEAM_LOGOS && (TEAM_LOGOS[code] || TEAM_LOGOS[SOCX[code]])) : (window.NBA_LOGOS && NBA_LOGOS[code]); if (u) { const i = h('img', 'lg ' + (cls || '')); i.src = u; i.alt = code; return i; } return h('span', 'pill', code); };
 const fix = (n, d = 1) => (n == null || isNaN(n) ? '-' : Number(n).toFixed(d));
 const hitCls = (p) => (p >= 60 ? 'g' : p <= 40 ? 'r' : 'a');
 const dshort = (iso) => { const [, m, d] = iso.split('-'); return Object.keys(MON)[+m - 1] + ' ' + d; };
@@ -872,7 +874,6 @@ function pageStandings(pg) {
 // ---------- sports bar + NFL
 const SPORT_TABS = [['afl', 'AFL'], ['nba', 'NBA'], ['nfl', 'NFL'], ['nrl', 'NRL'], ['epl', 'EPL'], ['ucl', 'UCL'], ['ufc', 'UFC']];
 const tabKey = () => (S.sport === 'fb' ? (S.fbl === 'Champions League' ? 'ucl' : 'epl') : S.sport);
-let socLogos = false;
 function ensureSocLogos(cb) { if (socLogos) return cb(); socLogos = true; let n = 0; ['logos_epl.js', 'logos_laliga.js', 'logos_ucl.js'].forEach((f) => { const sc = document.createElement('script'); sc.src = f + (HV && HV.logos[f] ? '?v=' + HV.logos[f] : ''); sc.onload = sc.onerror = () => { if (++n === 3) cb(); }; document.head.append(sc); }); }
 function setSport(k) {
   if (k === 'epl' || k === 'ucl') { S.fbl = k === 'ucl' ? 'Champions League' : 'Premier League'; k = 'fb'; }
