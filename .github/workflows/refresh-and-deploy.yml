@@ -40,6 +40,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: iqverdict-deploy
@@ -145,6 +146,21 @@ jobs:
           node-version: 22
       - name: Starting lineups
         run: node scripts/fetch-lineups.js || echo "::warning::lineups failed"
+      - name: Late lineup alert (games tipping off within 90 minutes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f /tmp/alert.txt
+          node scripts/lineup-alert.js /tmp/alert.txt || echo "::warning::lineup alert failed"
+          if [ -s /tmp/alert.txt ]; then
+            # one standing issue; each change is a comment that mentions the owner, so GitHub emails and pushes it
+            num=$(gh issue list --search 'NBA lineup changes before tip-off in:title' --state open --json number --jq '.[0].number' || true)
+            if [ -z "$num" ]; then
+              num=$(gh issue create --title 'NBA lineup changes before tip-off' --body 'Each comment is a lineup or injury change found within 90 minutes of tip-off. Checked every 10 minutes.' | grep -o '[0-9]*$')
+            fi
+            { echo "@jacobsant441-ai late lineup change ($(date -u +%H:%M) UTC):"; echo; cat /tmp/alert.txt; } > /tmp/comment.txt
+            gh issue comment "$num" --body-file /tmp/comment.txt || echo "::warning::could not post the alert"
+          fi
       - name: Commit changed lineups
         id: commit
         run: |
