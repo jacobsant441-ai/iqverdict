@@ -96,7 +96,9 @@ class Handler(SimpleHTTPRequestHandler):
         alias = {"/": "/hub.html", "/index.html": "/hub.html", "/hub": "/hub.html", "/welcome": "/welcome.html", "/join": "/join.html"}
         if path in alias:
             self.path = alias[path] + query_part
-        elif not os.path.isfile(self.translate_path(path)) and not path.startswith("/api/"):
+        elif not os.path.isfile(self.translate_path(path)) and os.path.isfile(self.translate_path(path.rstrip('/') + '.html')):
+            self.path = path.rstrip('/') + '.html' + query_part  # clean addresses like /blog/my-post, as on the live site
+        elif not os.path.isfile(self.translate_path(path)) and not os.path.isdir(self.translate_path(path)) and not path.startswith("/api/"):
             page = (ROOT / "404.html").read_bytes() if (ROOT / "404.html").exists() else b"Not found"
             self.send_response(404)
             self.send_header("Content-Type", "text/html; charset=utf-8")
