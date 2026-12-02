@@ -185,6 +185,8 @@ th.n,td.n{text-align:right}
 .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .tt .t{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif}
 .tt .t small{display:block;font:500 12px Barlow;color:var(--mut)}
+.ptr{position:fixed;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center;background:#0b0c0e;color:var(--mut);font:600 13px Barlow,sans-serif;letter-spacing:.04em;transform:translateY(-100%);z-index:60;pointer-events:none;border-bottom:1px solid var(--line)}
+html,body{overscroll-behavior-y:contain}
 .tt.one{flex-wrap:nowrap}.tt.one .t{gap:8px;min-width:0}.tt.one .note{flex:none;text-align:center;font-size:12px;padding:0 4px}
 @media(max-width:560px){.tt.one .t{font-size:20px;gap:6px}.tt.one .t small{display:none}.tt.one .note{font-size:11px}}
 .lines{display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}
@@ -597,6 +599,7 @@ function courtCard(g) {
     CZ.forEach(([k, l]) => { const p = czPct(t.z[k]), r = Z.rk[k][team]; if (p == null || !r) return; const tr = h('tr'), rc = h('td', 'n'); rc.append(h('span', 'crk ' + czTier(r, Z.n), '#' + r)); add(tr, h('td', null, l), h('td', 'n', Math.round(p * 100) + '%'), h('td', 'n', Z.lg[k] != null ? Math.round(Z.lg[k] * 100) + '%' : '–'), h('td', 'n', fix(t.z[k][0] / (t.n || 1), 1) + '/g'), rc); tb.append(tr); });
     body.append(tb); body.append(h('div', 'note', Z.l5 ? 'From every shot in each team\'s last ' + t.n + ' games. A small sample, so it swings quickly.' : 'From ESPN play-by-play shots this season (' + t.n + ' games).'));
   };
+  if (/#court/.test(location.hash)) setTimeout(() => card.scrollIntoView(), 1500); // test shortcut for screenshots
   if (G._cz || (G.pbp && G.gz)) draw(); else { body.append(h('div', 'note', 'Loading shot data...')); Promise.all([J('pbp'), J('gzones')]).then(([a, b]) => { G.pbp = Array.isArray(a) ? a : []; G.gz = Array.isArray(b) ? b : []; draw(); }); }
   return card;
 }
@@ -1391,6 +1394,23 @@ async function checkAccount() {
     G.user = j && j.user ? j.user : null; } catch (e) { clearTimeout(t); }
   open();
 }
+async function softRefresh() {
+  await refreshLive();
+  if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } }
+  const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]);
+  J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; });
+  if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = fillRatings(c); if (d.length) G.lineups = d;
+  render();
+}
+// Pull down from the top of the page to refresh live scores and data (phones and the home-screen app).
+(function () {
+  let y0 = null, x0 = 0, dy = 0, busy = false; const bar = h('div', 'ptr', 'Pull to refresh'); document.addEventListener('DOMContentLoaded', () => document.body.append(bar));
+  const inScrolled = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0) return true; } return false; };
+  const park = () => { bar.style.transition = 'transform .2s'; bar.style.transform = 'translateY(-100%)'; };
+  addEventListener('touchstart', (e) => { if (busy || window.scrollY > 0 || e.touches.length !== 1 || inScrolled(e.target)) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; bar.style.transition = 'none'; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; if (dy <= 0 || Math.abs(t.clientX - x0) > dy) { if (dy <= 0) { y0 = null; park(); } return; } bar.textContent = dy > 70 ? 'Release to refresh' : 'Pull to refresh'; bar.style.transform = 'translateY(' + (Math.min(dy, 90) - 44) + 'px)'; }, { passive: true });
+  addEventListener('touchend', async () => { if (y0 == null) return; const go = dy > 70; y0 = null; if (!go) { park(); return; } busy = true; bar.textContent = 'Refreshing...'; bar.style.transition = 'transform .2s'; bar.style.transform = 'translateY(0)'; try { await softRefresh(); } catch (e) { /* try again next pull */ } busy = false; bar.textContent = 'Updated'; setTimeout(park, 500); }, { passive: true });
+})();
 async function load() {
   checkAccount();
   const [games, teams, lineups, pgl, props, hs, troster, news, table, nfltable, tprof, sched, nflg, nflinfo, nflp, hs2, hs3, fxs, socp, hs4, oddsR, ufcf, ufce, ufcd] = await Promise.all([J('games'), J('teams'), J('lineups'), J('pgl'), J('hubprops'), J('hs_nba'), J('troster'), J('news'), J('table'), J('nfltable'), J('tprof'), J('schedule'), J('nflgames'), J('nflinfo'), J('nflp'), J('hs_nfl'), J('hs_nfl2'), J('fixtures'), J('socp'), J('hs_soc'), J('odds'), J('ufcfights'), J('ufcevents'), J('ufcdetail')]);

@@ -93,7 +93,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json([])  # page treats no rows as nothing live
         # Same addresses as the live site: the Hub is the main page, /hub and /welcome work without .html, and a missing page shows the 404 page.
         query_part = self.path[len(path):]
-        alias = {"/": "/hub.html", "/index.html": "/hub.html", "/hub": "/hub.html", "/welcome": "/welcome.html"}
+        alias = {"/": "/hub.html", "/index.html": "/hub.html", "/hub": "/hub.html", "/welcome": "/welcome.html", "/join": "/join.html"}
         if path in alias:
             self.path = alias[path] + query_part
         elif not os.path.isfile(self.translate_path(path)) and not path.startswith("/api/"):

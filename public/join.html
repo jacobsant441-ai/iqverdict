@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join the IQVerdict waitlist</title>
+<meta name="description" content="Be first in when IQVerdict opens: NBA, NFL, soccer and UFC stats, player charts, live scores and bookmaker prices. Research tools, not tips.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IQVerdict">
+<meta property="og:title" content="Join the IQVerdict waitlist">
+<meta property="og:description" content="Be first in when IQVerdict opens. NBA, NFL, soccer and UFC: team comparisons, player charts, live scores and bookmaker prices.">
+<meta property="og:url" content="https://iqverdict.com/join">
+<meta property="og:image" content="https://iqverdict.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--bg:#000;--card:#111317;--line:#23262c;--fg:#f4f5f7;--mut:#8b9098;--green:#2fd16b;--red:#ff5a5f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:40px 20px 56px}
+.logo{font:700 36px "Barlow Condensed",sans-serif;letter-spacing:.02em;margin-bottom:28px}.logo b{color:var(--green)}
+h1{font:700 40px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
+.lead{color:var(--mut);font-size:18px;margin:0 0 22px}
+ul{list-style:none;padding:0;margin:0 0 26px}
+li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+li:last-child{border-bottom:1px solid var(--line)}
+li i{color:var(--green);font-style:normal;font-weight:700}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+label.e{display:block;font-weight:600;margin-bottom:6px}
+input[type=email]{width:100%;font:inherit;color:var(--fg);background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+input[type=email]:focus{outline:2px solid var(--green);outline-offset:1px}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:14px;margin-bottom:14px}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--green);margin:1px 0 0}
+button{width:100%;font:inherit;font-weight:700;color:#000;background:var(--fg);border:0;border-radius:8px;padding:15px;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{min-height:22px;margin:12px 0 0;font-size:15px}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.fine{color:var(--mut);font-size:13px;margin-top:22px}
+.fine a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">IQ<b>V</b>erdict</div>
+  <h1>Be first in</h1>
+  <p class="lead">IQVerdict is opening soon. Join the waitlist and we will email you once, with your invite, the day it opens.</p>
+  <ul>
+    <li><i>&#10003;</i><span>Team comparisons and last 5 games for NBA, NFL, soccer and UFC</span></li>
+    <li><i>&#10003;</i><span>Player charts you can test with a draggable line</span></li>
+    <li><i>&#10003;</i><span>Live scores, box scores and bookmaker prices side by side</span></li>
+  </ul>
+  <form id="f" novalidate>
+    <label class="e" for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@example.com">
+    <label class="chk" for="o18"><input id="o18" type="checkbox"><span>I am 18 or over, and I am happy to get one email when IQVerdict opens.</span></label>
+    <button id="go" type="submit">Join the waitlist</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+  <p class="fine">IQVerdict shows sports statistics and bookmaker prices as research tools. It is not betting advice and we do not give tips. 18+ only. If gambling is a problem, call Gambling Help Online on 1800 858 858. We will not share your email, and every email has a link to remove yourself.</p>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  $('f').onsubmit = function (e) {
+    e.preventDefault(); var m = $('msg'); m.className = 'msg'; m.textContent = '';
+    if (!$('o18').checked) { m.className = 'msg err'; m.textContent = 'Please confirm you are 18 or over.'; return; }
+    $('go').disabled = true;
+    fetch('/api/waitlist', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('email').value, over18: true }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { $('go').disabled = false; if (!res.ok) { m.className = 'msg err'; m.textContent = (res.j && res.j.error) || 'Something went wrong. Try again.'; return; } m.className = 'msg ok'; m.textContent = (res.j && res.j.message) || 'You are on the list.'; $('f').reset(); })
+      .catch(function () { $('go').disabled = false; m.className = 'msg err'; m.textContent = 'Could not reach the site. Check your connection and try again.'; });
+  };
+})();
+</script>
+</body>
+</html>

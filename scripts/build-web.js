@@ -80,6 +80,7 @@ fs.writeFileSync(path.join(OUT, 'hub.html'), hubPage);
 const hubIndex = hubPage.replace('<link rel="apple-touch-icon"', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon"'); // the Hub is now the main page
 copy('welcome.html'); // the front page for signed-out visitors
 copy('404.html'); // shown for addresses that do not exist
+copy('join.html'); // the launch waitlist page
 if (fs.existsSync(path.join(PUB, 'img'))) copyTree('img');
 // The page's own script files (loaded after the main page script, in this order).
 const PAGE_JS = ['player.js', 'games.js', 'edges.js', 'fbpicks.js', 'standings.js'];
@@ -178,7 +179,7 @@ self.addEventListener('fetch', (e) => {
 
 fs.writeFileSync(path.join(OUT, 'web.json'), JSON.stringify(web)); // the newest data versions; the page re-reads it to pick up fresh results
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');      // GitHub Pages: serve files as they are
-fs.writeFileSync(path.join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n/index.html\n  Cache-Control: no-cache\n/hub.html\n  Cache-Control: no-cache\n/welcome.html\n  Cache-Control: no-cache\n/hub.json\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.js\n  Cache-Control: public, max-age=31536000, immutable\n`); // Netlify / Cloudflare Pages
+fs.writeFileSync(path.join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n/index.html\n  Cache-Control: no-cache\n/hub.html\n  Cache-Control: no-cache\n/welcome.html\n  Cache-Control: no-cache\n/join.html\n  Cache-Control: no-cache\n/hub.json\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.js\n  Cache-Control: public, max-age=31536000, immutable\n`); // Netlify / Cloudflare Pages
 
 const size = (p) => fs.statSync(p).size;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
