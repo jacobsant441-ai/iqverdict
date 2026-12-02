@@ -181,6 +181,18 @@ fs.writeFileSync(path.join(OUT, 'web.json'), JSON.stringify(web)); // the newest
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');      // GitHub Pages: serve files as they are
 fs.writeFileSync(path.join(OUT, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n/index.html\n  Cache-Control: no-cache\n/hub.html\n  Cache-Control: no-cache\n/welcome.html\n  Cache-Control: no-cache\n/join.html\n  Cache-Control: no-cache\n/hub.json\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n/*.js\n  Cache-Control: public, max-age=31536000, immutable\n`); // Netlify / Cloudflare Pages
 
+// The public site is the Hub only. Drop everything the Hub never loads: old-app scripts and styles, old picks, predictions, history and the raw odds files
+// (the daily jobs still build from them on the odds-data branch; only what is published changes).
+{
+  const keepData = new Set([...HUB_DATA]);
+  for (const f of fs.readdirSync(path.join(OUT, 'data'))) if (!keepData.has(f.replace(/\.json$/, ''))) fs.rmSync(path.join(OUT, 'data', f), { force: true });
+  for (const f of ['app.css', 'dash-runtime.js', 'edges.js', 'fbpicks.js', 'games.js', 'player.js', 'standings.js', 'web.json']) fs.rmSync(path.join(OUT, f), { force: true });
+  // Anyone who installed the old app still has its service worker: this one clears the old saved copies and removes itself.
+  fs.writeFileSync(path.join(OUT, 'sw.js'), `// IQVerdict: retire the old app's service worker.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).then(() => self.registration.unregister()).then(() => self.clients.matchAll({ type: 'window' })).then((cs) => cs.forEach((c) => c.navigate(c.url)))); });
+`);
+}
 const size = (p) => fs.statSync(p).size;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const total = walk(OUT).reduce((s, f) => s + size(f), 0);
