@@ -373,6 +373,7 @@ function pickPlayer() {
 
 // ---------- main
 function render() {
+  ensurePhotos(S.page === 'games' ? S.sport : S.page === 'profile' ? (S.pf || {}).sp : S.sp);
   renderMenu(); renderFoot(); renderSports();
   const app = document.querySelector('.app');
   if (S.page === 'profile') { app.classList.add('nosd'); renderProfile(); return; }
@@ -1398,6 +1399,12 @@ async function checkAccount() {
     G.user = j && j.user ? j.user : null; } catch (e) { clearTimeout(t); }
   open();
 }
+// Player photos are the biggest files (about 10 MB). NBA ones load first; NFL and soccer photos only when you open those sections.
+const PHOTO_FILES = { nfl: ['hs_nfl', 'hs_nfl2'], fb: ['hs_soc'] }, photoAsked = {};
+function ensurePhotos(k) {
+  if (!PHOTO_FILES[k] || photoAsked[k]) return; photoAsked[k] = true;
+  Promise.all(PHOTO_FILES[k].map((n) => J(n))).then((arrs) => { arrs.forEach((a) => (Array.isArray(a) ? a : []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); })); render(); });
+}
 async function softRefresh() {
   await refreshLive();
   if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } }
@@ -1417,7 +1424,7 @@ async function softRefresh() {
 })();
 async function load() {
   checkAccount();
-  const [games, teams, lineups, pgl, props, hs, troster, news, table, nfltable, tprof, sched, nflg, nflinfo, nflp, hs2, hs3, fxs, socp, hs4, oddsR, ufcf, ufce, ufcd] = await Promise.all([J('games'), J('teams'), J('lineups'), J('pgl'), J('hubprops'), J('hs_nba'), J('troster'), J('news'), J('table'), J('nfltable'), J('tprof'), J('schedule'), J('nflgames'), J('nflinfo'), J('nflp'), J('hs_nfl'), J('hs_nfl2'), J('fixtures'), J('socp'), J('hs_soc'), J('odds'), J('ufcfights'), J('ufcevents'), J('ufcdetail')]);
+  const [games, teams, lineups, pgl, props, hs, troster, news, table, nfltable, tprof, sched, nflg, nflinfo, nflp, hs2, hs3, fxs, socp, hs4, oddsR, ufcf, ufce, ufcd] = await Promise.all([J('games'), J('teams'), J('lineups'), J('pgl'), J('hubprops'), J('hs_nba'), J('troster'), J('news'), J('table'), J('nfltable'), J('tprof'), J('schedule'), J('nflgames'), J('nflinfo'), J('nflp'), Promise.resolve([]), Promise.resolve([]), J('fixtures'), J('socp'), Promise.resolve([]), J('odds'), J('ufcfights'), J('ufcevents'), J('ufcdetail')]);
   G.ufcf = Array.isArray(ufcf) ? ufcf : []; G.ufce = Array.isArray(ufce) ? ufce : []; G.ufcd = Array.isArray(ufcd) ? ufcd : []; G.odds = Array.isArray(oddsR) ? oddsR : []; G.fx = fxs || []; G.socp = socp || []; G.nflg = nflg; G.nflinfo = (nflinfo || []).map((x) => ({ ...x, matchup: typeof x.matchup === 'string' ? (() => { try { return JSON.parse(x.matchup.replace(/'/g, '"')); } catch (e) { return [x.matchup]; } })() : x.matchup })); G.nflp = nflp; [hs2, hs3, hs4].forEach((a) => (a || []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); }));
   G.sched = Array.isArray(sched) ? sched : [];
   G.troster = troster; G.news = news; G.table = table; G.nfltable = nfltable; G.tprof = tprof;
