@@ -173,7 +173,7 @@ input:focus{outline:2px solid var(--green);outline-offset:0}
       .catch(function () { $('go').disabled = false; $('err').textContent = 'Could not reach the site. Check your connection and try again.'; });
   };
   // Already signed in? Skip this page.
-  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.user) location.replace(next === 'hub' ? '/hub' : '/'); }).catch(function () {});
+  if (!resetToken) fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.user) location.replace(next === 'hub' ? '/hub' : '/'); }).catch(function () {});
   if (/[?&]signup=1/.test(location.search)) open('up');
   if (resetToken) { open('reset'); history.replaceState(null, '', '/welcome'); }
 })();
