@@ -701,7 +701,7 @@ function renderTicker() {
   const names = [...new Set([...BOOKS, ...G.props.map((p) => clean(p.book)).filter(Boolean)])];
   const t = document.getElementById('ticker'); t.textContent = '';
   t.append(h('div', 'tl', 'Prices from'));
-  const w = h('div', 'tw'); const tr = h('div', 'trk'); const mk = () => { names.forEach((n) => { const sp = h('span'); const f = BOOKLOGO[n.toLowerCase()]; if (f) { const im = document.createElement('img'); im.src = 'icons/books/' + f + '.png'; im.alt = ''; im.decoding = 'async'; sp.append(im); } sp.append(n); tr.append(sp); }); tr.append(h('span', null, 'Odds data by The Odds API')); tr.append(h('span', null, '18+ · Gamble responsibly · Gambling Help 1800 858 858')); tr.append(h('span', null, 'Not affiliated with any bookmaker')); };
+  const w = h('div', 'tw'); const tr = h('div', 'trk'); const mk = () => { names.forEach((n) => { const sp = h('span'); const f = BOOKLOGO[n.toLowerCase()]; if (f) { const im = document.createElement('img'); im.src = 'icons/books/' + f + '.png'; im.alt = ''; im.decoding = 'async'; sp.append(im); } sp.append(n); tr.append(sp); }); { const oa = h('span'); oa.append(document.createTextNode('Odds data by ')); const ol = h('a', null, 'The Odds API'); ol.href = 'https://the-odds-api.com/'; ol.target = '_blank'; ol.rel = 'noopener'; ol.style.cssText = 'color:inherit;text-decoration:underline'; oa.append(ol); tr.append(oa); } tr.append(h('span', null, '18+ · Gamble responsibly · Gambling Help 1800 858 858')); tr.append(h('span', null, 'Not affiliated with any bookmaker')); };
   mk(); mk(); w.append(tr); t.append(w);
 }
 function renderFoot() {
