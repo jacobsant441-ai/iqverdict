@@ -641,7 +641,7 @@ function renderTeam(m, g) {
   const ln = h('div', 'lines'); ln.style.marginTop = '12px';
   const kv = (l, v, c) => add(h('div', 'kv'), h('small', null, l), h('b', c || '', v));
   const dogN = g.fav ? (g.fav === g.home ? g.away : g.home) : null; add(ln, kv('Tip-off', g.time || '-'), g.fav ? kv('Favourite', g.fav, 'g') : null, dogN ? kv('Underdog', dogN, 'a') : null, g.spread ? kv('Spread', g.fav + ' -' + g.spread + ' / ' + dogN + ' +' + g.spread) : null, g.total ? kv('Total', g.total) : null, g.ml ? kv('Moneyline', g.ml) : null);
-  if (g.sched) ln.append(h('div', 'note', 'Lines and picks are added in the afternoon update the day before.'));
+  if (g.sched) ln.append(h('div', 'note', 'Lines and prices are added in the afternoon update the day before.'));
   if (g.comb_n) add(ln, kv('Over / Under record', g.comb_over + '/' + g.comb_n + '  ·  ' + g.comb_under + '/' + g.comb_n, hitCls((100 * g.comb_over) / g.comb_n)));
   head.append(ln); m.append(head);
   const cmp = h('div', 'card'); add(cmp, add(h('h3', null, 'Team comparison'), cmpToggle()));
@@ -721,7 +721,7 @@ function renderTicker() {
   const names = [...new Set([...BOOKS, ...G.props.map((p) => clean(p.book)).filter(Boolean)])];
   const t = document.getElementById('ticker'); t.textContent = '';
   t.append(h('div', 'tl', 'Prices from'));
-  const w = h('div', 'tw'); const tr = h('div', 'trk'); const mk = () => { names.forEach((n) => { const sp = h('span'); const f = BOOKLOGO[n.toLowerCase()]; if (f) { const im = document.createElement('img'); im.src = 'icons/books/' + f + '.png'; im.alt = ''; im.decoding = 'async'; sp.append(im); } sp.append(n); tr.append(sp); }); { const oa = h('span'); oa.append(document.createTextNode('Odds data by ')); const ol = h('a', null, 'The Odds API'); ol.href = 'https://the-odds-api.com/'; ol.target = '_blank'; ol.rel = 'noopener'; ol.style.cssText = 'color:inherit;text-decoration:underline'; oa.append(ol); tr.append(oa); } tr.append(h('span', null, '18+ · Gamble responsibly · Gambling Help 1800 858 858')); tr.append(h('span', null, 'Not affiliated with any bookmaker')); };
+  const w = h('div', 'tw'); const tr = h('div', 'trk'); const mk = () => { names.forEach((n) => { const sp = h('span'); const f = BOOKLOGO[n.toLowerCase()]; if (f) { const im = document.createElement('img'); im.src = 'icons/books/' + f + '.png'; im.alt = ''; im.decoding = 'async'; sp.append(im); } sp.append(n); tr.append(sp); }); { const oa = h('span'); oa.append(document.createTextNode('Odds data by ')); const ol = h('a', null, 'The Odds API'); ol.href = 'https://the-odds-api.com/'; ol.target = '_blank'; ol.rel = 'noopener'; ol.style.cssText = 'color:inherit;text-decoration:underline'; oa.append(ol); tr.append(oa); } tr.append(h('span', null, '18+ · Not betting advice · Gamble responsibly · Gambling Help 1800 858 858')); tr.append(h('span', null, 'Not affiliated with any bookmaker')); };
   mk(); mk(); w.append(tr); t.append(w);
 }
 function renderFoot() {
@@ -1281,7 +1281,7 @@ function renderUfcSide() {
   const chips = h('div', 'chips'); ufcEventsSorted().forEach((e) => { const b = h('button', 'chip' + (e.id === S.ev ? ' on' : ''), e.name.replace('UFC Fight Night: ', 'FN: ').replace(/^(UFC \d+): .*/, '$1')); b.title = e.name + ' · ' + e.date; b.onclick = () => { S.ev = e.id; const fs = G.ufcf.filter((f) => f.event_id === e.id).sort((a, b2) => Number(a.order) - Number(b2.order)); S.game = fs[0] ? fs[0].id : null; S.view = 'team'; render(); }; chips.append(b); });
   const ev = G.ufce.find((e) => e.id === S.ev); const info = h('div', 'note', ev ? ev.name + ' · ' + ev.date + (ev.venue ? ' · ' + ev.venue : '') : ''); 
   const gl = h('div', 'glist'); G.ufcf.filter((f) => f.event_id === S.ev).sort((a, b) => Number(a.order) - Number(b.order)).forEach((f) => {
-    const c = h('button', 'gc' + (f.id === S.game ? ' on' : '')); c.style.gridTemplateColumns = '1fr'; c.style.textAlign = 'left';
+    const c = h('button', 'gc' + (f.id === S.game ? ' on' : '')); c.style.gridTemplateColumns = '1fr'; c.style.textAlign = 'left'; c.style.alignContent = 'start'; c.style.gap = '3px'; c.style.minWidth = '250px'; // keep both names stacked together even when a neighbouring card is taller
     const done = f.status === 'Final'; const nm = (n) => { const w = done && f.result === n; const s2 = h('div', w ? 'g' : '', n); s2.style.fontWeight = '600'; return s2; };
     add(c, nm(f.a), nm(f.b), h('small', 'm', f.weight + ' · ' + (f.card || '') + (done ? ' · ' + (f.method || 'Final') : ' · ' + (f.kick || ''))));
     c.onclick = () => { S.game = f.id; S.view = 'team'; render(); }; gl.append(c);

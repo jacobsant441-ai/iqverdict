@@ -144,7 +144,7 @@ fs.writeFileSync(path.join(OUT, 'index.html'), hubIndex); // the Hub replaces th
 
 // Web app manifest: makes it installable.
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
-  name: 'IQVerdict', short_name: 'IQVerdict', description: 'Sharp picks, broken down.',
+  name: 'IQVerdict', short_name: 'IQVerdict', description: 'Sports stats, team comparisons and bookmaker prices. Research tools, not tips.',
   start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
   background_color: '#0a0d12', theme_color: '#0a0d12',
   icons: [
