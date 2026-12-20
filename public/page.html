@@ -259,7 +259,7 @@ const lnTxt = (sp, x) => { // front-card lines: spread and total only
 };
 const gamesFor = (sp, day) => sp === 'nba' ? rows('games').filter((r) => nbaDay(r) === day) : sp === 'ufc' ? rows('ufcfights').filter((x) => normDay(x.date) === day) : sp === 'fb' ? rows('fixtures').filter((x) => fbDay(x) === day) : rows('nflgames').filter((x) => nflDay(x) === day);
 const SPN = { nba: 'NBA', fb: 'Soccer', nfl: 'NFL', ufc: 'UFC', nrl: 'NRL', afl: 'AFL' };
-const schedFor = (sp, day) => rows('schedule').filter((h) => (h.sport || 'nba') === sp && normDay(h.date) === day && !gamesFor(sp, day).some((g) => g.id === h.id || (sp === 'fb' && norm(g.home).slice(0, 5) === norm(h.home_name).slice(0, 5))));
+const schedFor = (sp, day) => rows('schedule').filter((h) => (h.sport || 'nba') === sp && !h.state && normDay(h.date) === day && !gamesFor(sp, day).some((g) => g.id === h.id || (sp === 'fb' && norm(g.home).slice(0, 5) === norm(h.home_name).slice(0, 5))));
 const histFor = (sp, day) => rows('history').filter((h) => h.sport === sp && normDay(h.date) === day);
 const fl = (f) => (Array.isArray(f) ? f : typeof f === 'string' && f ? f.split(/\n|\s*\|\s*|(?<=\.)\s+(?=[A-Z])/).filter(Boolean) : []);
 // ---- box score helpers (shared by Review list and game page)
@@ -2170,7 +2170,7 @@ dash.draw('livetick', {
   update: () => {},
   unmount: (el, t) => clearInterval(t),
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) try { dash.refresh('livegames'); dash.refresh('livebox'); if (dash.refreshMany) dash.refreshMany(['odds', 'props', 'props75', 'propbook', 'altlines', 'propfind', 'lineups', 'notes', 'troster', 'history', 'final']); } catch (e) {} }); // coming back to the app: pick up fresh prices without a manual reload
+// coming back to the app: see games.js (wake)
 document.querySelectorAll('.hsgo').forEach((b) => b.addEventListener('click', () => hsOpen(b.dataset.goSp)));
 document.querySelectorAll('#hsemptygo').forEach((b) => b.addEventListener('click', () => { sec = 'home'; applyView(); }));
 // ---- photos

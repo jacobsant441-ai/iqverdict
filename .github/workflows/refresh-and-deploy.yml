@@ -108,9 +108,11 @@ jobs:
           retry node scripts/grade.js
           node scripts/archive.js
           node scripts/fetch-ufc-detail.js || echo "::warning::UFC fight detail failed"
+          node scripts/fetch-schedule.js || echo "::warning::schedule failed"   # keeps NFL games on the Hub with their final score
           # NBA slate dates: a Sydney day D is the US evening of D-1. Do the older day first.
           retry node scripts/fetch-boxes.js "$(TZ=Australia/Sydney date -d '2 days ago' +%Y%m%d)"
           retry node scripts/fetch-boxes.js "$(TZ=Australia/Sydney date -d yesterday +%Y%m%d)"
+          node scripts/nba-teams.js || echo "::warning::NBA team profiles failed"   # season and last-5 team stats with league ranks (Hub)
           node scripts/fetch-soc-boxes.js || echo "::warning::soccer box scores failed"
           node scripts/fetch-team-style.js || echo "::warning::football team style failed"
           # starting lineups: ESPN depth charts before tip, actual starters once the game is on
@@ -229,7 +231,7 @@ jobs:
           warn node scripts/nba-slate.js "$US"
           warn node scripts/fetch-lineups.js      # starting fives from ESPN depth charts (nba-slate's are last game's five)
           warn node scripts/prop-finder.js "$DAY"   # our own player prop chances for that slate (Best bets)
-          if [ "$MODE" = evening ] && [ "$(TZ=Australia/Sydney date +%u)" = 3 ]; then warn node scripts/nfl-week.js; fi
+          if [ "$MODE" = evening ]; then warn node scripts/nfl-week.js; fi   # every evening (was Wednesdays only, which left the NFL pages empty after a week ended)
           retry node scripts/fetch-football.js
           retry node scripts/fetch-ucl.js
           warn node scripts/fetch-ucl-match.js

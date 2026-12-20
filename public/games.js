@@ -942,7 +942,9 @@
 
   // UFC: live round and clock on a fight card (or the fight page header), and the winner as soon as ESPN names one.
   function ufcLive(r) {
-    return liveRows('livegames').find((x) => x.sport === 'ufc' && ((nsim(x.away_name, r.a) && nsim(x.home_name, r.b)) || (nsim(x.away_name, r.b) && nsim(x.home_name, r.a)))) || null;
+    // both names first; then either one, so a late opponent change (our card still has the old name) still finds the fight
+    const L = liveRows('livegames').filter((x) => x.sport === 'ufc'), has = (x, n) => nsim(x.away_name, n) || nsim(x.home_name, n);
+    return L.find((x) => has(x, r.a) && has(x, r.b)) || L.find((x) => has(x, r.a) || has(x, r.b)) || null;
   }
   function liveUfc(b, r, head) {
     if (!head) b.addEventListener('click', refreshLive);
@@ -961,7 +963,8 @@
   function ufcLiveCard(r) {
     const lr = ufcLive(r); if (!lr || lr.state === 'pre') return null;
     const pl = liveRows('livebox').filter((b) => b.sport === 'ufc' && String(b.espn_id) === String(lr.espn_id)).map((b) => { let st = {}; try { st = JSON.parse(b.stats || '{}'); } catch (e) { st = {}; } return { name: b.player, st }; });
-    const A = pl.find((p) => nsim(p.name, r.a)), B = pl.find((p) => nsim(p.name, r.b));
+    let A = pl.find((p) => nsim(p.name, r.a)), B = pl.find((p) => nsim(p.name, r.b));
+    if (pl.length === 2 && !!A !== !!B) { if (A) B = pl.find((p) => p !== A); else A = pl.find((p) => p !== B); } // late opponent change
     const done = lr.state === 'post', card = el('div', null, 'fglive');
     card.append(el('div', done ? 'Fight stats · final' : 'LIVE · ' + lr.status_text, 'fglh ' + (done ? 'done' : 'on')));
     if (!A || !B) { card.append(el('p', 'Live stats appear once the first round is under way.', 'muted')); return card; }
@@ -975,7 +978,7 @@
       ['Control time', (p) => clk(p.st.timeInControl), (p) => n(p, 'timeInControl')],
       ['Head strikes', (p) => String(n(p, 'sigDistanceHeadStrikesLanded') + n(p, 'sigClinchHeadStrikesLanded') + n(p, 'sigGroundHeadStrikesLanded')), (p) => n(p, 'sigDistanceHeadStrikesLanded') + n(p, 'sigClinchHeadStrikesLanded') + n(p, 'sigGroundHeadStrikesLanded')],
     ];
-    const head = el('div', null, 'fglr fglnames'); head.append(el('b', r.a.replace(/ \(c\)$/, '')), el('span', ''), el('b', r.b.replace(/ \(c\)$/, ''))); card.append(head);
+    const head = el('div', null, 'fglr fglnames'); head.append(el('b', A.name || r.a.replace(/ \(c\)$/, '')), el('span', ''), el('b', B.name || r.b.replace(/ \(c\)$/, ''))); card.append(head);
     rowsDef.forEach(([lab, f, v]) => {
       const row = el('div', null, 'fglr'), va = v(A), vb = v(B);
       const a = el('b', f(A), va > vb ? 'win' : ''), b = el('b', f(B), vb > va ? 'win' : '');
@@ -1665,6 +1668,20 @@
   });
   // fresh headlines while the page stays open
   setInterval(() => { try { dash.refresh('news'); } catch (e) { /* not loaded */ } }, 10 * 60000);
+
+  // Coming back to the app: live scores straight away, and after 2+ minutes away everything else too (game lists,
+  // fight cards, results, schedule, prices, lineups). iPhone home-screen apps do not always say they were hidden,
+  // so a heartbeat that stops while the app sleeps tells how long it was away, and pageshow / focus count as a return.
+  const WAKE_SETS = ['games', 'fixtures', 'nflgames', 'ufcfights', 'ufcevents', 'ufcdetail', 'schedule', 'history', 'final', 'nflresults', 'boxes', 'socbox', 'pact', 'archive', 'results', 'bets', 'odds', 'props', 'props75', 'propbook', 'altlines', 'propfind', 'lineups', 'notes', 'troster', 'news', 'pred', 'top', 'pstats', 'slips', 'table', 'nfltable', 'ladder'];
+  let beat = Date.now(), hidAt = 0, wokeAt = 0;
+  setInterval(() => { if (!document.hidden) beat = Date.now(); }, 10000);
+  const wake = () => {
+    if (document.hidden) { hidAt = hidAt || Date.now(); return; }
+    const now = Date.now(), away = now - Math.min(beat, hidAt || now); hidAt = 0; beat = now;
+    if (now - wokeAt < 3000) return; wokeAt = now; // focus + visibilitychange + pageshow often arrive together
+    try { dash.refresh('livegames'); dash.refresh('livebox'); if (away >= 2 * 60000 && dash.refreshMany) dash.refreshMany(WAKE_SETS); } catch (e) { /* not loaded */ }
+  };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
 
   // Confidence colours on game cards everywhere (green 70%+, amber 60-69%, grey below), same as the Bets tab.
   // Cards already showing a result (won / lost) keep their result colours.

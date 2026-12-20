@@ -221,6 +221,41 @@ html,body{overscroll-behavior-y:contain}
 .ccard .ctbl td:first-child,.ccard .ctbl th:first-child{white-space:normal}
 .ccard .crk{display:inline-block;min-width:2.2em;text-align:center;padding:1px 4px;border-radius:99px;font-weight:700;font-size:12px;color:#000}
 .ccard .crk.g{background:#2fd16b}.ccard .crk.a{background:#a9aeb7}.ccard .crk.r{background:#ff5a5f}
+
+/* HX: last-5 drill-down, NFL defence read, Live page */
+.hxrow{cursor:pointer}.hxrow:hover td{background:rgba(255,255,255,.05)}.hxrow.open td{background:rgba(255,255,255,.08)}
+td.hxd{padding:10px 12px;background:rgba(255,255,255,.03)}
+.hxd h4,.hxpat h4,.hxleak h4{margin:8px 0 4px;font:600 12px Barlow;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.rsul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35}
+.rstbl{width:100%;border-collapse:collapse;font-size:13px}.rstbl th,.rstbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}.rstbl th:not(:first-child),.rstbl td.n{text-align:right}
+.hxpat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.hxleakg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:8px}.hxleak{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hxsec{margin:14px 0}.hxsec h3{margin:0 0 8px;font:600 12px Barlow;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.hxtile{text-align:left;font:inherit;color:var(--fg);background:#0b0c0e;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px}.hxtile.on{border-color:rgba(255,59,59,.55)}
+.hxtt{display:flex;justify-content:space-between;gap:8px;font-size:12px}.hxst{font-weight:800;letter-spacing:.05em}.hxst.in{color:#ff4d4d}.hxst.post{color:var(--mut)}
+.hxtr{display:flex;align-items:center;gap:8px}.hxtr img{width:22px;height:22px;object-fit:contain}.hxtr b{flex:1}.hxtr span{font-weight:800;font-size:18px}
+.hxscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#0b0c0e;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.hxteam{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.hxteam img{width:46px;height:46px;object-fit:contain}.hxteam strong{font-size:32px;line-height:1}.hxmid{text-align:center;font-size:13px;color:#cfd3da;max-width:140px}
+.hxfeed{display:flex;flex-direction:column;margin-bottom:14px}.hxplay{display:grid;grid-template-columns:34px 78px 1fr;gap:6px;align-items:start;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.3}
+.hxplay.sc{background:rgba(47,209,107,.12);border-radius:8px;font-weight:600}.hxemo{font-size:18px;text-align:center}.hxclk{color:var(--mut);font-size:12px;padding-top:3px}.hxps{display:block;margin-top:2px;color:var(--green)}
+
+/* Live cards: bold and fun (team-colour glow, big scores, pulsing LIVE) */
+.hxtile{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--a,#333) 38%,#0b0c0e),#0b0c0e 48%,color-mix(in srgb,var(--h,#333) 38%,#0b0c0e));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;gap:10px;transition:transform .15s,box-shadow .15s}
+.hxtile:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 10px 28px rgba(0,0,0,.6)}
+.hxtile.on{border-color:#ff3b3b;box-shadow:0 0 0 1px rgba(255,59,59,.5),0 0 22px rgba(255,59,59,.28)}
+.hxtt{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.hxst{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);font-size:11px}
+.hxst.in{background:#ff3b3b;color:#fff;animation:hxpulse 1.4s infinite}
+.hxst.pre{background:rgba(255,255,255,.16)}
+@keyframes hxpulse{0%{box-shadow:0 0 0 0 rgba(255,59,59,.7)}70%{box-shadow:0 0 0 8px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+.hxtr{gap:10px}.hxtr img{width:36px;height:36px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}.hxtr b{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.hxtr span{font:800 32px/1 'Barlow Condensed',sans-serif;min-width:44px;text-align:right}
+.hxtr.l{opacity:.55}.hxtr.w span{color:#2fd16b}
+.hxscore{background:linear-gradient(135deg,color-mix(in srgb,var(--a,#333) 45%,#0b0c0e),#0b0c0e 50%,color-mix(in srgb,var(--h,#333) 45%,#0b0c0e));border-radius:20px;padding:18px}
+.hxteam img{width:60px;height:60px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}.hxteam strong{font:800 52px/1 'Barlow Condensed',sans-serif}.hxteam b{font:700 18px 'Barlow Condensed',sans-serif}
+.hxplay.sc{background:linear-gradient(90deg,rgba(47,209,107,.22),rgba(47,209,107,.05));border-left:3px solid #2fd16b}
+.hxemo{font-size:22px}
+.hxsub{margin:14px 0 2px;font:600 12px Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 </style>
 </head>
 <body>
@@ -238,7 +273,7 @@ const PLK = { date: 0, season: 1, team: 2, opp: 3, ha: 4, res: 5, score: 6, min:
 const VAL = { PTS: (g) => g.pts, REB: (g) => g.reb, AST: (g) => g.ast, '3PM': (g) => g.tpm, PRA: (g) => g.pts + g.reb + g.ast, PR: (g) => g.pts + g.reb, PA: (g) => g.pts + g.ast, RA: (g) => g.reb + g.ast, STL: (g) => g.stl, BLK: (g) => g.blk, SB: (g) => g.stl + g.blk, '2PM': (g) => g.fgm - g.tpm, DD: (g) => [g.pts, g.reb, g.ast, g.stl, g.blk].filter((v) => v >= 10).length >= 2 ? 1 : 0 };
 const LIVEKEY = { PTS: 'points', REB: 'rebounds', AST: 'assists', STL: 'steals', BLK: 'blocks' };
 const G = { user: null, ufcf: [], ufce: [], ufcd: [], ufcp: null, odds: [], fx: [], socp: [], nflg: [], nflinfo: [], nflp: [], sched: [], troster: [], news: [], table: [], nfltable: [], tprof: [], games: [], teams: [], lineups: [], pgl: [], props: [], hs: new Map(), live: [], box: [] };
-const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], fbl: 'Premier League', sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
+const S = { page0: 1, nfo: /#nfo/.test(location.hash), cmp: /#l5/.test(location.hash) ? 'l5' : 'season', sport: (/sport=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], fbl: 'Premier League', sv: 'conf', uw: 'p4p', bx: 'home', page: (/#page=(injuries|news|standings|live)/.exec(location.hash) || [0, 'games'])[1], sp: (/sp=(nba|fb|epl|ucl|nfl|nrl|afl|ufc)/.exec(location.hash) || [0, 'nba'])[1], ist: 'all', lg: 'Premier League', cl: {}, day: null, game: null, pid: null, stat: 'PTS', win: 10, view: /#players/.test(location.hash) ? 'players' : /#results/.test(location.hash) ? 'results' : 'team', q: '', f: { season: 'all', venue: 'all', res: 'all', mins: 0, def: 'all', line: 'none', vs: false, sp: false, l5: true } };
 if (S.sport === 'epl' || S.sport === 'ucl') { S.fbl = S.sport === 'ucl' ? 'Champions League' : 'Premier League'; S.sport = 'fb'; } // soccer is two sections: Premier League (EPL) and Champions League (UCL)
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -281,8 +316,8 @@ const nrm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u03
 const fbSched = () => G.sched.filter((r) => r.sport === 'fb' && r.league !== 'La Liga').map((r) => ({ id: r.id, away: r.away, home: r.home, awayName: r.away_name, homeName: r.home_name, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, league: r.league, sched: true, fx: G.fx.find((f) => nrm(f.home) === nrm(r.home_name) && nrm(f.away) === nrm(r.away_name)) || G.fx.find((f) => (nrm(f.home).includes(nrm(r.home_name)) || nrm(r.home_name).includes(nrm(f.home))) && (nrm(f.away).includes(nrm(r.away_name)) || nrm(r.away_name).includes(nrm(f.away)))) }));
 const gameRow = (id) => (isUfc() ? G.ufcf.find((f) => f.id === id) : isFb() ? fbSched().find((g) => g.id === id) : isNfl() ? nflSched().find((g) => g.id === id) : (G.games.find((g) => g.id === id) || schedGames().find((g) => g.id === id)));
 const schedGames = () => G.sched.filter((r) => r.sport === 'nba').map((r) => ({ id: r.id, away: r.away, home: r.home, matchup: r.away_name + ' @ ' + r.home_name, time: r.kick, date: r.date, sched: true }));
-const liveOf = (id) => (isFb() ? G.live.find((l) => l.sport === 'fb' && String(l.espn_id) === String(id).replace('FB-', '')) : G.live.find((l) => l.game_id === id && l.sport === (isNfl() ? 'nfl' : 'nba')));
-const ufcLiveOf = (f) => G.live.find((l) => l.sport === 'ufc' && l.state === 'in' && ((nrm(l.away_name) === nrm(f.a) && nrm(l.home_name) === nrm(f.b)) || (nrm(l.away_name) === nrm(f.b) && nrm(l.home_name) === nrm(f.a)))) || null;
+const liveOf = (id) => (isFb() ? G.live.find((l) => l.sport === 'fb' && String(l.espn_id) === String(id).replace('FB-', '')) : G.live.find((l) => l.game_id === id && l.sport === (isNfl() ? 'nfl' : 'nba')) || (isNfl() ? G.sched.find((r) => r.sport === 'nfl' && r.id === id && r.state) : undefined)); // NFL: once the live feed lets go, the schedule keeps the final score
+const ufcLiveOf = (f) => { const L = G.live.filter((l) => l.sport === 'ufc' && l.state !== 'pre'), has = (l, n) => nrm(l.away_name) === nrm(n) || nrm(l.home_name) === nrm(n); return L.find((l) => has(l, f.a) && has(l, f.b)) || L.find((l) => has(l, f.a) || has(l, f.b)) || null; }; // either name: a late opponent change still finds the fight
 const dayGames = () => { if (isFb()) return fbSched().filter((g) => g.date === S.day && g.league === S.fbl).sort((a, b) => rank(a) - rank(b) || (a.league || '').localeCompare(b.league || '')); if (isNfl()) return nflSched().filter((g) => g.date === S.day).sort((a, b) => rank(a) - rank(b)); const have = G.games.filter((g) => g.date === S.day); const extra = schedGames().filter((g) => g.date === S.day && !have.some((h2) => h2.id === g.id)); return [...have, ...extra].sort((a, b) => rank(a) - rank(b)); };
 const rank = (g) => { const l = liveOf(g.id); return l && l.state === 'in' ? 0 : l && l.state === 'post' ? 2 : 1; };
 const spOf = (p) => p.sp || 'nba';
@@ -290,7 +325,7 @@ const propsFor = (stat, game) => G.props.filter((p) => spOf(p) === S.sport && p.
 const propOf = (pid, stat) => G.props.find((p) => spOf(p) === S.sport && String(p.pid) === String(pid) && p.stat === stat && p.game === S.game) || G.props.find((p) => spOf(p) === S.sport && String(p.pid) === String(pid) && p.stat === stat && p.day === S.day);
 const rosterFor = (gid) => { const g = gameRow(gid); if (!g) return [];
   if (isFb()) return [g.home, g.away].flatMap((c) => G.socp.filter((r) => r.team === c && r.pos !== 'G').map((r) => { const l = socLog(r.pid).filter((x) => x.season === socLog(r.pid).reduce((a, y) => (y.season > a ? y.season : a), '')); const gl = l.reduce((t, x) => t + (x.v.totalGoals || 0), 0), as = l.reduce((t, x) => t + (x.v.goalAssists || 0), 0); return { pid: r.pid, player: r.player, team: r.team, sub: gl + ' G · ' + as + ' A', sc: gl * 3 + as }; }).sort((a, b) => b.sc - a.sc).slice(0, 8));
-  if (isNfl()) return [g.home, g.away].flatMap((c) => G.nflp.filter((r) => r.team === c && /^(QB|RB|WR|TE)$/.test(r.pos) && /^Active/i.test(r.status || 'Active')).sort((a, b) => Number(b.n) - Number(a.n)).slice(0, 10).map((r) => ({ pid: r.pid, player: r.player, team: r.team }))); return G.pgl.filter((r) => r.team === g.away || r.team === g.home).map((r) => ({ pid: r.pid, player: r.player, team: r.team })).slice(0, 24); };
+  if (isNfl()) return [g.home, g.away].flatMap((c) => G.nflp.filter((r) => r.team === c && /^(QB|RB|WR|TE)$/.test(r.pos) && /^Active/i.test(r.status || 'Active')).sort((a, b) => Number(b.n) - Number(a.n)).slice(0, 10).map((r) => ({ pid: r.pid, player: r.player, team: r.team }))); return G.pgl.filter((r) => r.team === g.away || r.team === g.home).map((r) => ({ pid: r.pid, player: r.player, team: r.team })); };
 
 function boxMin(pid, gid) { const r = G.box.find((b) => String(b.player_id) === String(pid) && b.game_id === gid); if (!r) return null; try { return Number(JSON.parse(r.stats).minutes) || null; } catch (e) { return null; } }
 function boxVal(pid, stat, gid) {
@@ -339,7 +374,7 @@ function renderSide() {
     const seen = new Set(list.map((x) => String(x.pid)));
     const recent = (pid) => { const g5 = plGames(pid).slice(0, 5); return g5.length ? g5.reduce((t, x) => t + (Number(x.min) || 0), 0) / g5.length : 0; };
     const extra = rosterFor(S.game).filter((r) => !seen.has(String(r.pid))).map((r) => ({ pid: r.pid, player: r.player, team: r.team, line: null, m: recent(r.pid) })).filter((r) => r.m >= 8).sort((x, y) => y.m - x.m);
-    [gm.home, gm.away].forEach((tc) => { const have = list.filter((x) => x.team === tc).length; list = list.concat(extra.filter((x) => x.team === tc).slice(0, Math.max(0, 10 - have))); });
+    [gm.home, gm.away].forEach((tc) => { list = list.concat(extra.filter((x) => x.team === tc)); }); // every rotation player, not just the first few
   }
   const row = (p) => {
     const b = h('button', 'pc' + (String(p.pid) === String(S.pid) ? ' on' : ''));
@@ -388,10 +423,10 @@ function render() {
   const g = gameRow(S.game);
   if (!g) { m.append(h('div', 'empty', S.day === dayLabel(1) ? "Tomorrow's games are added after the afternoon update (about 3 pm Sydney). Check back then." : 'No ' + (isUfc() ? 'UFC fights' : isFb() ? 'soccer' : isNfl() ? 'NFL' : 'NBA') + ' games on this day.')); return; }
   const v = h('div', 'view');
-  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', isUfc() ? (ufcLiveOf(g) ? 'Live' : 'Results') : (liveOf(g.id) || {}).state !== 'post' ? 'Box score' : 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
+  [['team', isUfc() ? 'Fight vs Fight' : 'Team vs Team'], ['players', isUfc() ? 'Fighters' : 'Players'], ['results', isUfc() ? ((ufcLiveOf(g) || {}).state === 'in' ? 'Live' : 'Results') : (liveOf(g.id) || {}).state !== 'post' ? 'Box score' : 'Results']].forEach(([k, t]) => { const b = h('button', 'vbtn' + (S.view === k ? ' on' : ''), t); b.onclick = () => { S.view = k; render(); }; v.append(b); });
   const lv = liveOf(g.id);
   const live = lv ? h('div', 'note', lv.state === 'in' ? 'LIVE  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code + '  ' + (lv.status_text || '') : lv.state === 'post' ? 'Final  ' + lv.away_code + ' ' + lv.away_score + ' - ' + lv.home_score + ' ' + lv.home_code : '') : null;
-  if (live && lv.state === 'in') { live.style.color = 'var(--red)'; live.style.fontWeight = '600'; }
+  if (live && lv.state === 'in') { live.style.color = 'var(--red)'; live.style.fontWeight = '600'; HX.liveBtn(live, lv); }
   const bar = h('div', 'tt'); add(bar, v, live);
   m.append(bar);
   if (isUfc()) { if (S.view === 'team') renderUfcFight(m, g); else if (S.view === 'results') renderUfcResult(m, g); else renderUfcFighters(m, g); return; }
@@ -654,12 +689,13 @@ function renderTeam(m, g) {
     const rowReal = (lab, a, b, hiBetter = true, d = 1) => { const mx = Math.max(Math.abs(a), Math.abs(b), 1); const r = h('div', 'cmp'); const sf = lab.indexOf('%') >= 0 ? '%' : ''; const l = h('div', 'l', fix(a, d) + sf), rr = h('div', 'rr', fix(b, d) + sf); const li = h('i'), ri = h('i'); li.style.width = (100 * Math.abs(a)) / mx + '%'; ri.style.width = (100 * Math.abs(b)) / mx + '%'; const aw = hiBetter ? a > b : a < b, bw = hiBetter ? b > a : b < a; li.style.background = aw ? 'var(--green)' : bw ? 'var(--red)' : '#6b7078'; ri.style.background = bw ? 'var(--green)' : aw ? 'var(--red)' : '#6b7078'; li.style.opacity = ri.style.opacity = 1; l.append(li); rr.append(ri); add(r, l, h('div', 'c', lab), rr); cmp.append(r); };
     const row = (...ar) => { if (S.cmp !== 'l5') rowReal(...ar); }; if (S.cmp === 'l5') l5Compare(rowReal, g, A, B);
     row('Points per game', A.ppg, B.ppg); row('Points allowed', A.opp_ppg, B.opp_ppg, false); row('Avg point diff', A.diff, B.diff);
-    row('Off rating', A.ortg, B.ortg); row('Def rating', A.drtg, B.drtg, false); row('Off rating L5', A.ortg5, B.ortg5); row('Def rating L5', A.drtg5, B.drtg5, false);
+    row('Off rating', A.ortg, B.ortg); row('Def rating', A.drtg, B.drtg, false);
     row('Offence rank', A.off_rank, B.off_rank, false, 0); row('Defence rank', A.def_rank, B.def_rank, false, 0); row('Avg game total', A.avg_total, B.avg_total);
     row('Away PF / Home PF', A.away_pf, B.home_pf); row('Away PA / Home PA', A.away_pa, B.home_pa, false);
-
+    HX.nbaRows(cmp, g);
   } else cmp.append(h('div', 'note', 'No team stats for this game yet.'));
   m.append(cmp);
+  { const nc = HX.nbaCard(g); if (nc) m.append(nc); }
   const grid = h('div', 'grid'); m.append(grid);
   const best = (c, t) => { const p = G.props.filter((x) => x.team === c && x.stat === 'PTS').slice(0, 5); const d = h('div', 'card'); add(d, add(h('h3', null, c + ' key players'), h('small', null, 'Points lines')));
     if (p.length) { const tb = h('table'); tb.innerHTML = '<tr><th>Player</th><th class="n">Line</th><th class="n">Hit</th><th class="n">Avg</th></tr>'; p.forEach((x) => { const tr = h('tr'); const nameC = h('td', null, x.player); nameC.style.cursor = 'pointer'; nameC.onclick = () => { S.view = 'players'; S.stat = 'PTS'; S.pid = x.pid; render(); }; add(tr, nameC, h('td', 'n', x.line), h('td', 'n', x.hit), h('td', 'n', fix(x.avg))); tb.append(tr); }); d.append(tb); } else d.append(h('div', 'note', 'No lines yet.')); return d; };
@@ -691,7 +727,7 @@ function renderTeam(m, g) {
 
 
 // ---------- menu + other pages
-const MENU = [['games', 'Games'], ['injuries', 'Injuries'], ['news', 'News'], ['standings', 'Standings']];
+const MENU = [['games', 'Games'], ['live', 'Live'], ['injuries', 'Injuries'], ['news', 'News'], ['standings', 'Standings']];
 function renderMenu() {
   const mn = document.getElementById('menu'); mn.textContent = '';
   MENU.forEach(([k, t]) => { const b = h('button', S.page === k ? 'on' : '', t); if (k === 'injuries') b.append(h('small', null, G.troster.reduce((n, r) => n + (r.inj || []).filter((i) => i[3] === 'Out').length, 0) + ' out')); b.onclick = () => { S.page = k; mn.hidden = true; document.getElementById('burger').setAttribute('aria-expanded', 'false'); window.scrollTo(0, 0); render(); }; mn.append(b); });
@@ -727,7 +763,7 @@ function renderTicker() {
   const t = document.getElementById('ticker'); t.textContent = '';
   t.append(h('div', 'tl', 'Prices from'));
   const w = h('div', 'tw'); const tr = h('div', 'trk'); const mk = () => { names.forEach((n) => { const sp = h('span'); const f = BOOKLOGO[n.toLowerCase()]; if (f) { const im = document.createElement('img'); im.src = 'icons/books/' + f + '.png'; im.alt = ''; im.decoding = 'async'; sp.append(im); } sp.append(n); tr.append(sp); }); { const oa = h('span'); oa.append(document.createTextNode('Odds data by ')); const ol = h('a', null, 'The Odds API'); ol.href = 'https://the-odds-api.com/'; ol.target = '_blank'; ol.rel = 'noopener'; ol.style.cssText = 'color:inherit;text-decoration:underline'; oa.append(ol); tr.append(oa); } tr.append(h('span', null, '18+ · Not betting advice · Gamble responsibly · Gambling Help 1800 858 858')); tr.append(h('span', null, 'Not affiliated with any bookmaker')); };
-  mk(); mk(); w.append(tr); t.append(w);
+  mk(); mk(); mk(); mk(); w.append(tr); t.append(w);
 }
 function renderFoot() {
   renderTicker();
@@ -776,6 +812,7 @@ function renderOther() {
   if (S.page === 'info' && S.info === 'pricing') { renderPricing(pg); return; }
   if (S.page === 'info' && S.info === 'contact') { renderContact(pg); return; }
   if (S.page === 'info') { const it = INFO[S.info] || INFO.help; pg.classList.add('info'); pg.append(h('h1', null, it[0])); it[1].forEach(([a, b]) => { if (a) pg.append(h('h2', null, a)); pg.append(h('p', null, b)); }); return; }
+  if (S.page === 'live') { HX.renderLive(pg); return; }
   pg.append(h('h1', null, S.page === 'injuries' ? 'Injuries' : S.page === 'news' ? 'News' : 'Standings'));
   if (S.sp === 'fb') S.sp = S.fbl === 'Champions League' ? 'ucl' : 'epl';
   pg.append(chipRow(SPORTS, S.sp, (k) => { S.sp = k; render(); }));
@@ -1056,8 +1093,9 @@ function renderFbTeam(m, g) {
   const row = (lab, a, b, hi = true, d = 1) => { a = Number(a) || 0; b = Number(b) || 0; const mx2 = Math.max(Math.abs(a), Math.abs(b), 1); const r = h('div', 'cmp'); const sf = lab.indexOf('%') >= 0 ? '%' : ''; const l = h('div', 'l', fix(a, d) + sf), rr = h('div', 'rr', fix(b, d) + sf); const li = h('i'), ri = h('i'); li.style.width = (100 * Math.abs(a)) / mx2 + '%'; ri.style.width = (100 * Math.abs(b)) / mx2 + '%'; const aw = hi ? a > b : a < b, bw = hi ? b > a : b < a; li.style.background = aw ? 'var(--green)' : bw ? 'var(--red)' : '#6b7078'; ri.style.background = bw ? 'var(--green)' : aw ? 'var(--red)' : '#6b7078'; li.style.opacity = ri.style.opacity = 1; l.append(li); rr.append(ri); add(r, l, h('div', 'c', lab), rr); cmp.append(r); };
   const stat = (t, k) => { const x = t && Array.isArray(t.stats) ? t.stats.find((q) => q.k === k) : null; return x ? x.v : null; };
   if (S.cmp === 'l5') {
-    const l5 = (c) => { const t = fbProf(c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => 'WDL'.includes(x[5])).slice(0, 5) : []; if (!gs.length) return null; const nn = gs.length, f = gs.map((x) => Number(x[6])), a = gs.map((x) => Number(x[7])), sum = (l) => l.reduce((p, v) => p + v, 0); return { gf: sum(f) / nn, ga: sum(a) / nn, gd: (sum(f) - sum(a)) / nn, tot: (sum(f) + sum(a)) / nn, w: gs.filter((x) => x[5] === 'W').length, d: gs.filter((x) => x[5] === 'D').length, cs: a.filter((v) => v === 0).length, btts: gs.filter((x) => Number(x[6]) > 0 && Number(x[7]) > 0).length, o25: gs.filter((x) => Number(x[6]) + Number(x[7]) > 2).length }; };
-    const a = l5(g.away), b = l5(g.home); if (a && b) { row('Goals per game', a.gf, b.gf, true, 2); row('Goals conceded per game', a.ga, b.ga, false, 2); row('Goal difference per game', a.gd, b.gd, true, 2); row('Avg total goals', a.tot, b.tot, true, 2); row('Wins (of last 5)', a.w, b.w, true, 0); row('Draws (of last 5)', a.d, b.d, true, 0); row('Clean sheets', a.cs, b.cs, true, 0); row('Both teams scored', a.btts, b.btts, true, 0); row('Over 2.5 goals', a.o25, b.o25, true, 0); }
+    const l5 = (c) => { const t = fbProf(c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => 'WDL'.includes(x[5])).slice(0, 5) : []; if (!gs.length) return null; const nn = gs.length, f = gs.map((x) => Number(x[6])), a = gs.map((x) => Number(x[7])), sum = (l) => l.reduce((p, v) => p + v, 0); return { gf: sum(f) / nn, ga: sum(a) / nn, gd: (sum(f) - sum(a)) / nn, tot: (sum(f) + sum(a)) / nn, w: gs.filter((x) => x[5] === 'W').length, d: gs.filter((x) => x[5] === 'D').length, cs: a.filter((v) => v === 0).length, btts: gs.filter((x) => Number(x[6]) > 0 && Number(x[7]) > 0).length, o25: gs.filter((x) => Number(x[6]) + Number(x[7]) > 2).length, o15: gs.filter((x) => Number(x[6]) + Number(x[7]) > 1).length, o35: gs.filter((x) => Number(x[6]) + Number(x[7]) > 3).length, fts: f.filter((v) => v === 0).length, pts: 3 * gs.filter((x) => x[5] === 'W').length + gs.filter((x) => x[5] === 'D').length, nn }; };
+    const a = l5(g.away), b = l5(g.home); if (a && b) { const pc = (v, x) => (100 * v) / x.nn; if (!fx && A && B) { row('Goals per game', a.gf, b.gf, true, 2); row('Goals conceded per game', a.ga, b.ga, false, 2); row('Points per game', a.pts / a.nn, b.pts / b.nn, true, 2); [['Clean sheet %', 'cs', true], ['Failed to score %', 'fts', false], ['Both teams scored %', 'btts', true], ['Over 2.5 goals %', 'o25', true]].forEach(([lab, k, hi]) => row(lab, pc(a[k], a), pc(b[k], b), hi, 0)); } else { row('Form points (of 15)', a.pts, b.pts, true, 0); row('Goals scored per game', a.gf, b.gf, true, 2); row('Goals conceded per game', a.ga, b.ga, false, 2); row('Goal difference per game', a.gd, b.gd, true, 2); row('Avg total goals', a.tot, b.tot, true, 2);
+      [['Clean sheets %', 'cs', true], ['Failed to score %', 'fts', false], ['Both teams scored %', 'btts', true], ['Over 1.5 goals %', 'o15', true], ['Over 2.5 goals %', 'o25', true], ['Over 3.5 goals %', 'o35', true]].forEach(([lab, k, hi]) => row(lab, pc(a[k], a), pc(b[k], b), hi, 0)); } row('Wins (of last 5)', a.w, b.w, true, 0); row('Draws (of last 5)', a.d, b.d, true, 0); }
   } else if (fx) {
     row('League position', fx.away_rank, fx.home_rank, false, 0); row('Goals scored per game', fx.away_gf, fx.home_gf, true, 2); row('Goals conceded per game', fx.away_ga, fx.home_ga, false, 2); row('Avg total goals', fx.away_avg_total, fx.home_avg_total, true, 2);
     [['Clean sheets %', 'cs', true], ['Failed to score %', 'fts', false], ['Both teams scored %', 'btts', true], ['Over 1.5 goals %', 'o15', true], ['Over 2.5 goals %', 'o25', true], ['Over 3.5 goals %', 'o35', true]].forEach(([lab, k, hi]) => { const x = pctOf(fx['away_' + k]), y = pctOf(fx['home_' + k]); if (x != null && y != null) row(lab, x, y, hi, 0); });
@@ -1106,13 +1144,29 @@ function cmpToggle() {
 function l5Of(c) {
   const t = S.sport === 'fb' ? fbProf(c) : G.tprof.find((x) => x.sp === S.sport && x.code === c); const gs = t && Array.isArray(t.games) ? t.games.filter((x) => x[5] === 'W' || x[5] === 'L').slice(0, 5) : [];
   if (!gs.length) return null; const n = gs.length, f = gs.map((x) => Number(x[6])), a = gs.map((x) => Number(x[7])); const sum = (l) => l.reduce((p, v) => p + v, 0);
-  return { n, ppg: sum(f) / n, papg: sum(a) / n, margin: (sum(f) - sum(a)) / n, total: (sum(f) + sum(a)) / n, wins: gs.filter((x) => x[5] === 'W').length, hi: Math.max(...f), lo: Math.min(...f) };
+  const sp2 = (ha, i) => { const l = gs.filter((x) => x[4] === ha); return l.length ? sum(l.map((x) => Number(x[i]))) / l.length : null; };
+  return { n, ppg: sum(f) / n, papg: sum(a) / n, margin: (sum(f) - sum(a)) / n, total: (sum(f) + sum(a)) / n, wins: gs.filter((x) => x[5] === 'W').length, hi: Math.max(...f), lo: Math.min(...f), awayPF: sp2('A', 6), awayPA: sp2('A', 7), homePF: sp2('H', 6), homePA: sp2('H', 7) };
 }
 function l5Compare(row, g, A, B) {
   const a = l5Of(g.away), b = l5Of(g.home); if (!a || !b) return;
-  row('Points per game', a.ppg, b.ppg); row('Points allowed', a.papg, b.papg, false); row('Point margin', a.margin, b.margin); row('Avg game total', a.total, b.total);
+  row('Points per game', a.ppg, b.ppg); row('Points allowed', a.papg, b.papg, false); row('Avg point diff', a.margin, b.margin);
+  if (A && B && A.ortg5 != null && B.ortg5 != null) { row('Off rating', A.ortg5, B.ortg5); row('Def rating', A.drtg5, B.drtg5, false); row('Offence rank', A.off5, B.off5, false, 0); row('Defence rank', A.def5, B.def5, false, 0); }
+  row('Avg game total', a.total, b.total);
+  if (a.awayPF != null && b.homePF != null) row('Away PF / Home PF', a.awayPF, b.homePF); if (a.awayPA != null && b.homePA != null) row('Away PA / Home PA', a.awayPA, b.homePA, false);
   row('Wins (of last 5)', a.wins, b.wins, true, 0); row('Highest score', a.hi, b.hi, true, 0); row('Lowest score', a.lo, b.lo, true, 0);
-  if (!isNfl() && A && B) { row('Off rating L5', A.ortg5, B.ortg5); row('Def rating L5', A.drtg5, B.drtg5, false); row('Offence rank L5', A.off5, B.off5, false, 0); row('Defence rank L5', A.def5, B.def5, false, 0); }
+}
+// NFL Last 5: the same rows as Season, from each team's last five games (league ranks are among all 32 teams' last fives)
+function nflL5(row, g, A, B) {
+  const T = (c) => (G.nflteams || []).find((q) => q.team === c), ta = T(g.away), tb2 = T(g.home), a = ta && ta.l5, b = tb2 && tb2.l5;
+  if (!a || !b || !a.n || !b.n) { l5Compare(row, g, A, B); return; }
+  row('Offence rating', a.off_rating, b.off_rating); row('Defence rating', a.def_rating, b.def_rating); row('Offence rank', a.off_rank, b.off_rank, false, 0); row('Defence rank', a.def_rank, b.def_rank, false, 0);
+  row('Points per game', a.ppg, b.ppg); row('Points allowed', a.papg, b.papg, false); row('Point margin', a.margin, b.margin);
+  if (a.away_pf != null && b.home_pf != null) row('Away PF / Home PF', a.away_pf, b.home_pf); if (a.away_pa != null && b.home_pa != null) row('Away PA / Home PA', a.away_pa, b.home_pa, false);
+  row('Avg game total', a.total, b.total); row('Best game', a.best, b.best);
+  row('Pass yards per game', a.o_pass, b.o_pass); row('Rush yards per game', a.o_rush, b.o_rush); row('Pass yards allowed', a.d_pass, b.d_pass, false); row('Rush yards allowed', a.d_rush, b.d_rush, false);
+  row('Pass offence rank (1 = most yards)', a.o_pass_rank, b.o_pass_rank, false, 0); row('Rush offence rank (1 = most yards)', a.o_rush_rank, b.o_rush_rank, false, 0); row('Pass defence rank (1 = fewest allowed)', a.d_pass_rank, b.d_pass_rank, false, 0); row('Rush defence rank (1 = fewest allowed)', a.d_rush_rank, b.d_rush_rank, false, 0);
+  row('Third down %', a.o_third, b.o_third, true, 0); row('Red zone %', a.o_rz, b.o_rz, true, 0); row('Sacks allowed', a.sacks_allowed, b.sacks_allowed, false, 0); row('Sacks made', a.d_sacks, b.d_sacks, true, 0); row('Takeaways', a.takeaways, b.takeaways, true, 0); row('Turnovers', a.turnovers, b.turnovers, false, 0);
+  row('Wins (of last 5)', a.wins, b.wins, true, 0);
 }
 function teamBox(key, g, build) {
   const box = h('div', 'card'); box.style.gridColumn = '1 / -1'; const row = h('div', 'chips l'); row.style.marginTop = '0';
@@ -1141,8 +1195,344 @@ function recentCard(c) {
   if (!gs.length) { d.append(h('div', 'note', 'No recent games listed.')); return d; }
   const tb = h('table'); tb.innerHTML = '<tr><th>Date</th><th>Opponent</th><th>Result</th><th class="n">Score</th><th class="n">Margin</th></tr>';
   gs.forEach((x) => { const tr = h('tr'); const mg = Number(x[6]) - Number(x[7]); const op = h('td'); op.style.display = 'flex'; op.style.alignItems = 'center'; op.style.gap = '8px'; add(op, h('span', 'm', x[4] === 'H' ? 'vs' : '@'), logo(x[2], 's'), h('span', null, x[2])); add(tr, h('td', null, dshort(x[0].slice(0, 10))), op, add(h('td'), h('span', 'tag ' + (x[5] === 'W' ? 'tg' : x[5] === 'D' ? 'ta' : 'tr'), x[5])), h('td', 'n', x[6] + '-' + x[7]), h('td', 'n ' + (mg > 0 ? 'g' : 'r'), (mg > 0 ? '+' : '') + mg)); tb.append(tr); });
-  d.append(tb); return d;
+  d.append(tb); HX.recentRows(d, tb, c, gs); return d;
 }
+// ===== HX: last-5 drill-down (NBA, NFL, soccer), NFL defence read, and the Live page (play-by-play with emojis) =====
+const HX = (() => {
+  const el = (t, x, c) => h(t, c, x); // research code below uses el(tag, text, class)
+  const rows = (n) => (n === 'pgl' ? G.pgl : n === 'boxes' ? G.boxes : n === 'troster' ? G.troster : n === 'nflinfo' ? G.nflinfo : []) || [];
+  const season = () => { if (!season.v) { let m = ''; (G.pgl || []).slice(0, 80).forEach((r) => { const s = String(r.g || '').split(',')[1] || ''; if (s > m) m = s; }); season.v = m; } return season.v; };
+  const ensureBoxes = async () => { if (!G.boxes) G.boxes = await J('boxes').then((a) => (Array.isArray(a) ? a : [])).catch(() => []); return G.boxes; };
+  const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
+  const memo = new Map();
+  const getJ = (url, ttl = 60000) => { const h = memo.get(url); if (h && Date.now() - h.t < ttl) return h.p; const p = fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))); memo.set(url, { t: Date.now(), p }); p.catch(() => memo.delete(url)); return p; };
+  const num = (v) => { const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return Number.isFinite(n) ? n : null; };
+  const r1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const dlab = (iso, add = 0) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + add); return d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', ''); };
+  const li = (t) => el('li', t);
+  const list = (items) => { const u = el('ul', null, 'rsul'); items.forEach((t) => u.append(li(t))); return u; };
+  const tmo = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ---------- shared: the "what's the pattern" read on five games ----------
+  // games: [{res:'W'|'L'|'D', out:[names]}] newest first. metas: [{name, status}] for key players missing in at least one of them.
+  function pattern(games, metas, trend) {
+    const n = games.length, w = games.filter((g) => g.res === 'W').length, l = games.filter((g) => g.res === 'L').length;
+    const out = [`Last ${n}: ${w}-${l}${n - w - l ? '-' + (n - w - l) : ''}.`];
+    metas.forEach((m) => {
+      const without = games.filter((g) => g.out.includes(m.name)), withh = games.filter((g) => !g.out.includes(m.name));
+      const rec = (a) => a.filter((g) => g.res === 'W').length + '-' + a.filter((g) => g.res === 'L').length;
+      out.push(`${m.name} missed ${without.length} of ${n} (${rec(without)} without him${withh.length ? ', ' + rec(withh) + ' with him' : ''}). ${m.status}`);
+    });
+    const hurt = metas.filter((m) => { const wo = games.filter((g) => g.out.includes(m.name)), wi = games.filter((g) => !g.out.includes(m.name)); const pc = (a) => (a.length ? a.filter((g) => g.res === 'W').length / a.length : null); return wo.length >= 2 && pc(wo) <= 0.34 && (pc(wi) == null || pc(wi) >= 0.5); });
+    if (l >= 2) out.push(hurt.length ? `Pattern: the losses line up with ${hurt.map((m) => m.name).join(' and ')} being out.` : metas.length ? 'No single missing player clearly explains the results.' : 'No key player was missing, so look at the numbers below.');
+    (trend || []).forEach((t) => out.push(t));
+    return out;
+  }
+
+  function detail(d, g) {
+    const o = [];
+    if (d.rows && d.rows.length) {
+      const t = document.createElement('table'); t.className = 'rstbl';
+      t.innerHTML = '<thead><tr><th></th><th>' + (d.mine || 'Team') + '</th><th>' + (d.theirs || g.opp) + '</th>' + (d.rows.some((r) => r[3] != null) ? '<th>Season avg</th>' : '') + '</tr></thead>';
+      const tb = document.createElement('tbody'); d.rows.forEach((r) => { const tr = document.createElement('tr'); r.forEach((c, i) => { if (i === 3 && c == null) return; const td = document.createElement('td'); td.textContent = c; if (i) td.className = 'n'; tr.append(td); }); tb.append(tr); });
+      t.append(tb); const sc = el('div', null, 'scroll'); sc.append(t); o.push(sc);
+    }
+    if (d.right.length) { o.push(el('h4', 'What went right')); o.push(list(d.right)); }
+    if (d.wrong.length) { o.push(el('h4', 'What went wrong')); o.push(list(d.wrong)); }
+    if (d.top && d.top.length) { o.push(el('h4', 'Top performers')); o.push(list(d.top)); }
+    if (g.out.length) { o.push(el('h4', 'Missing that game')); o.push(list(g.out)); }
+    if (!d.right.length && !d.wrong.length) o.push(el('p', 'Nothing stood out against their usual numbers.', 'muted'));
+    return o;
+  }
+
+  // ====================== NBA ======================
+  const MET = [['Field goal %', (t) => 100 * t.fgm / t.fga, 1, '%'], ['Three-point %', (t) => 100 * t.tpm / t.tpa, 1, '%'], ['Free throw %', (t) => 100 * t.ftm / t.fta, 1, '%'], ['Rebounds', (t) => t.orb + t.drb, 1], ['Offensive rebounds', (t) => t.orb, 1], ['Assists', (t) => t.ast, 1], ['Turnovers', (t) => t.tov, -1], ['Steals', (t) => t.stl, 1], ['Blocks', (t) => t.blk, 1], ['Points in the paint', (t) => t.paint, 1], ['Fast-break points', (t) => t.fb, 1], ['Bench points', (t) => t.bench, 1]];
+  const rawLog = (r) => String(r.g || '').split(';').filter(Boolean).map((s) => { const v = s.split(','); return { date: v[0], season: v[1], team: v[2], opp: v[3], ha: v[4], res: v[5], score: v[6], min: +v[7] || 0, po: v[21] === '1' }; });
+  const nbaInj = (name, pid) => { for (const tm of rows('troster')) { if (tm.sp && tm.sp !== 'nba') continue; for (const i of tm.inj || []) if (String(i[0]) === String(pid) || i[1] === name) return i[3] || 'listed'; } return ''; };
+  function nbaAnalysis(T) {
+    const cur = season(), per = rows('pgl').filter((r) => r.team === T).map((r) => ({ r, gs: rawLog(r).filter((g) => g.season === cur && !g.po && g.team === T && g.min > 0) }));
+    const tg = new Map(); per.forEach(({ gs }) => gs.forEach((g) => { if (!tg.has(g.date)) tg.set(g.date, g); }));
+    const all = [...tg.values()].sort((a, b) => (a.date < b.date ? 1 : -1)), last = all.slice(0, 5);
+    const boxes = rows('boxes').filter((b) => b.away === T || b.home === T);
+    const mineOf = (b) => (b.away === T ? b.away_team : b.home_team), theirsOf = (b) => (b.away === T ? b.home_team : b.away_team);
+    const stat = MET.map(([lab, f, dir]) => { const v = boxes.map((b) => f(mineOf(b))).filter(Number.isFinite); const m = v.reduce((s, x) => s + x, 0) / (v.length || 1); const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length || 1)) || 1; return { lab, f, dir, m, sd, n: v.length }; });
+    const boxFor = (g) => boxes.find((b) => (b.away === g.opp || b.home === g.opp) && [dlab(g.date), dlab(g.date, 1), dlab(g.date, -1)].includes(b.date));
+    const rot = per.filter((p) => p.gs.length >= 5 && p.gs.reduce((s, g) => s + g.min, 0) / p.gs.length >= 22).map((p) => ({ name: p.r.player, pid: p.r.pid, dates: new Set(p.gs.map((g) => g.date)), first: p.gs.reduce((m, g) => (g.date < m ? g.date : m), '9999') }));
+    const outOf = (g) => rot.filter((p) => g.date >= p.first && !p.dates.has(g.date)).map((p) => p.name);
+    const zs = last.map((g) => { const b = boxFor(g); return b ? stat.map((s) => { const v = s.f(mineOf(b)); return Number.isFinite(v) && s.n >= 5 ? ((v - s.m) / s.sd) * s.dir : 0; }) : null; });
+    const games = last.map((g, gi) => {
+      const sc = String(g.score).split('-').map(Number), margin = sc[0] - sc[1], b = boxFor(g), out = outOf(g), right = [], wrong = [], top = [];
+      let rowsT = [];
+      if (b) {
+        const me = mineOf(b), th = theirsOf(b);
+        const z = stat.map((s, i) => ({ s, v: s.f(me), z: zs[gi] ? zs[gi][i] : 0 })).filter((x) => Number.isFinite(x.v) && x.s.n >= 5);
+        const fmt = (x) => (/%/.test(x.s.lab) ? r1(x.v) + '%' : String(Math.round(x.v)));
+        const avg = (x) => (/%/.test(x.s.lab) ? r1(x.s.m) + '%' : r1(x.s.m));
+        z.slice().sort((a, c) => c.z - a.z).filter((x) => x.z >= 0.7).slice(0, 3).forEach((x) => right.push(`${x.s.lab} ${fmt(x)} (season ${avg(x)})`));
+        z.slice().sort((a, c) => a.z - c.z).filter((x) => x.z <= -0.7).slice(0, 3).forEach((x) => wrong.push(`${x.s.lab} ${fmt(x)} (season ${avg(x)})`));
+        const reb = me.orb + me.drb - (th.orb + th.drb), tv = me.tov - th.tov, pt = me.paint - th.paint, tp = me.tpm - th.tpm;
+        if (reb >= 8) right.push(`Won the rebounding ${me.orb + me.drb}-${th.orb + th.drb}`); else if (reb <= -8) wrong.push(`Lost the rebounding ${me.orb + me.drb}-${th.orb + th.drb}`);
+        if (tv <= -4) right.push(`Fewer turnovers than ${g.opp} (${me.tov}-${th.tov})`); else if (tv >= 4) wrong.push(`More turnovers than ${g.opp} (${me.tov}-${th.tov})`);
+        if (pt >= 14) right.push(`Won the paint ${me.paint}-${th.paint}`); else if (pt <= -14) wrong.push(`Lost the paint ${me.paint}-${th.paint}`);
+        if (tp >= 5) right.push(`Hit ${tp} more threes than ${g.opp}`); else if (tp <= -5) wrong.push(`Hit ${-tp} fewer threes than ${g.opp}`);
+        if (th.tpa >= 20 && th.tpm / th.tpa >= 0.45) wrong.push(`${g.opp} shot ${th.tpm}-${th.tpa} from three`);
+        if (me.tpa >= 20 && me.tpm / me.tpa <= 0.25) wrong.push(`Missed from deep: ${me.tpm}-${me.tpa} from three`);
+        const pr = (t, k, f) => (t[f] ? Math.round((100 * t[k]) / t[f]) + '%' : '–');
+        rowsT = [['Field goals', `${me.fgm}-${me.fga} (${pr(me, 'fgm', 'fga')})`, `${th.fgm}-${th.fga} (${pr(th, 'fgm', 'fga')})`, null], ['Threes', `${me.tpm}-${me.tpa} (${pr(me, 'tpm', 'tpa')})`, `${th.tpm}-${th.tpa} (${pr(th, 'tpm', 'tpa')})`, r1(stat[1].m) + '%'], ['Free throws', `${me.ftm}-${me.fta}`, `${th.ftm}-${th.fta}`, null],
+          ['Rebounds', me.orb + me.drb, th.orb + th.drb, r1(stat[3].m)], ['Assists', me.ast, th.ast, r1(stat[5].m)], ['Turnovers', me.tov, th.tov, r1(stat[6].m)], ['Steals / blocks', `${me.stl} / ${me.blk}`, `${th.stl} / ${th.blk}`, null], ['Paint points', me.paint, th.paint, r1(stat[9].m)], ['Fast-break points', me.fb, th.fb, r1(stat[10].m)], ['Bench points', me.bench, th.bench, r1(stat[11].m)]];
+        const side = b.away === T ? b.away_players : b.home_players;
+        (side || []).slice().sort((a, c) => c.pts - a.pts).slice(0, 3).forEach((p) => top.push(`${p.name}: ${p.pts} pts, ${p.reb} reb, ${p.ast} ast`));
+      } else wrong.push('Box score is not on file for this game.');
+      return { iso: g.date, date: dlab(g.date), opp: g.opp, ha: g.ha, res: g.res, score: g.score, margin, out, right, wrong, top, rows: rowsT, mine: T, theirs: g.opp };
+    });
+    const names = [...new Set(games.flatMap((g) => g.out))], latest = last[0];
+    const metas = names.map((nm) => { const p = rot.find((q) => q.name === nm); const back = latest && p.dates.has(latest.date); const st = nbaInj(nm, p.pid); return { name: nm, status: back ? 'He is back: played the latest game.' : st ? (/^(active|probable)$/i.test(st) ? 'Listed ' + st + ' now, so he should be available.' : 'Still out (' + st + ').') : 'Not in the latest game and no injury is listed, so check before relying on him.' }; });
+    const trend = []; const avgZ = stat.map((s, i) => { const v = zs.filter(Boolean).map((z) => z[i]); return v.length >= 3 ? v.reduce((a, c) => a + c, 0) / v.length : 0; });
+    avgZ.map((z, i) => ({ z, s: stat[i] })).sort((a, c) => a.z - c.z).filter((x) => x.z <= -0.6).slice(0, 2).forEach((x) => trend.push('Slipping: ' + x.s.lab.toLowerCase() + ' is well below their season level over these games.'));
+    avgZ.map((z, i) => ({ z, s: stat[i] })).sort((a, c) => c.z - a.z).filter((x) => x.z >= 0.6).slice(0, 2).forEach((x) => trend.push('Strength: ' + x.s.lab.toLowerCase() + ' is well above their season level over these games.'));
+    const mg = games.reduce((s, g) => s + g.margin, 0) / (games.length || 1);
+    const pat = pattern(games, metas, trend); if (games.length) pat.splice(1, 0, 'Average margin ' + (mg > 0 ? '+' : '') + r1(mg) + '.');
+    return { games, pattern: pat };
+  }
+  let nflIds = null;
+  const nflId = async (code) => { if (!nflIds) { const j = await getJ(ESPN + 'football/nfl/teams', 6 * 3600000); nflIds = {}; ((j.sports || [{}])[0].leagues || [{}])[0].teams.forEach((t) => { nflIds[t.team.abbreviation] = t.team.id; }); } const al = { LA: 'LAR', LAR: 'LA', WAS: 'WSH', WSH: 'WAS', JAC: 'JAX', JAX: 'JAC' }; return nflIds[code] || nflIds[al[code]]; };
+  const scoreOf = (c) => { const s = c && c.score; return s && typeof s === 'object' ? num(s.displayValue != null ? s.displayValue : s.value) : num(s); };
+  const NFLROWS = [['totalYards', 'Total yards'], ['netPassingYards', 'Passing yards'], ['rushingYards', 'Rushing yards'], ['yardsPerPlay', 'Yards per play'], ['firstDowns', 'First downs'], ['thirdDownEff', '3rd down'], ['turnovers', 'Turnovers'], ['sacksYardsLost', 'Sacks taken (yards)'], ['totalPenaltiesYards', 'Penalties (yards)'], ['possessionTime', 'Time of possession']];
+  const pickStat = (labels, stats, want) => { const i = labels.indexOf(want); return i < 0 ? '' : stats[i]; };
+  async function nflAnalysis(code, injuries) {
+    const sch = await getJ(ESPN + 'football/nfl/teams/' + ({ LA: 'LAR', WAS: 'WSH', JAC: 'JAX' }[code] || code).toLowerCase() + '/schedule', 300000), id = sch.team && sch.team.id; if (!id) throw new Error('team');
+    const evs = (sch.events || []).filter((e) => { const c = (e.competitions || [])[0]; return c && c.status && c.status.type && c.status.type.completed; }).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
+    const sums = await Promise.all(evs.map((e) => getJ(ESPN + 'football/nfl/summary?event=' + e.id, 600000).catch(() => null)));
+    const key = new Map(), per = [];
+    evs.forEach((e, i) => {
+      const S = sums[i], comp = e.competitions[0], me = comp.competitors.find((c) => String((c.team && c.team.id) || c.id) === String(id)), th = comp.competitors.find((c) => c !== me);
+      const ms = scoreOf(me), ts = scoreOf(th), res = ms > ts ? 'W' : ms < ts ? 'L' : 'D';
+      const rec = { e, S, res, ms, ts, opp: (th.team && th.team.abbreviation) || '?', ha: me.homeAway === 'home' ? 'H' : 'A', present: new Set(), keys: new Set(), names: {} };
+      const pl = S && S.boxscore && (S.boxscore.players || []).find((p) => String(p.team.id) === String(id));
+      if (pl) (pl.statistics || []).forEach((cat) => { (cat.athletes || []).forEach((a) => { rec.present.add(a.athlete.id); rec.names[a.athlete.id] = a.athlete.displayName; }); const take = { passing: 1, rushing: 2, receiving: 3 }[cat.name] || 0; (cat.athletes || []).slice(0, take).forEach((a) => { rec.keys.add(a.athlete.id); key.set(a.athlete.id, (key.get(a.athlete.id) || 0) + 1); }); });
+      per.push(rec);
+    });
+    const keyIds = [...key.entries()].filter(([, n]) => n >= 2).map(([k]) => k);
+    const nameOf = (k) => { for (const r of per) if (r.names[k]) return r.names[k]; return k; };
+    const games = per.map((r) => {
+      const out = keyIds.filter((k) => r.S && !r.present.has(k)).map(nameOf), right = [], wrong = [], top = [], rowsT = [];
+      const tm = r.S && r.S.boxscore && r.S.boxscore.teams.find((t) => String(t.team.id) === String(id)), ot = r.S && r.S.boxscore && r.S.boxscore.teams.find((t) => t !== tm);
+      if (tm && ot) {
+        const g = (t, k) => { const s = (t.statistics || []).find((x) => x.name === k); return s ? s.displayValue : '–'; };
+        NFLROWS.forEach(([k, l]) => rowsT.push([l, g(tm, k), g(ot, k), null]));
+        const d = (k) => num(g(tm, k)) - num(g(ot, k));
+        const yd = d('totalYards'), tv = d('turnovers'), pa = num(g(tm, 'netPassingYards')), ru = num(g(tm, 'rushingYards')), t3 = g(tm, 'thirdDownEff').split('-').map(Number), sk = num(String(g(tm, 'sacksYardsLost')).split('-')[0]);
+        if (yd >= 60) right.push(`Out-gained ${r.opp} ${g(tm, 'totalYards')}-${g(ot, 'totalYards')}`); else if (yd <= -60) wrong.push(`Out-gained by ${r.opp} ${g(tm, 'totalYards')}-${g(ot, 'totalYards')}`);
+        if (tv <= -2) right.push(`Won the turnover battle (${g(tm, 'turnovers')} to ${g(ot, 'turnovers')})`); else if (tv >= 2) wrong.push(`Lost the turnover battle (${g(tm, 'turnovers')} to ${g(ot, 'turnovers')})`);
+        if (ru >= 150) right.push(`Ran well: ${ru} rushing yards`); else if (ru <= 70) wrong.push(`Run game stalled: ${ru} rushing yards`);
+        if (pa >= 300) right.push(`Passing game big: ${pa} net yards`); else if (pa <= 150) wrong.push(`Passing game struggled: ${pa} net yards`);
+        if (t3[1] >= 6 && t3[0] / t3[1] >= 0.5) right.push(`Converted ${t3[0]} of ${t3[1]} third downs`); else if (t3[1] >= 6 && t3[0] / t3[1] <= 0.25) wrong.push(`Only ${t3[0]} of ${t3[1]} on third down`);
+        if (sk >= 4) wrong.push(`Took ${sk} sacks`);
+        if (r.ms >= 30) right.push(`Scored ${r.ms}`); if (r.ts >= 30) wrong.push(`Allowed ${r.ts}`); if (r.ms <= 13) wrong.push(`Only ${r.ms} points`); if (r.ts <= 13) right.push(`Held ${r.opp} to ${r.ts}`);
+        const pl = r.S.boxscore.players.find((p) => String(p.team.id) === String(id));
+        (pl ? pl.statistics : []).forEach((cat) => { const a = (cat.athletes || [])[0]; if (!a || !['passing', 'rushing', 'receiving'].includes(cat.name)) return; const L = cat.labels || [], s = a.stats || [];
+          top.push(a.athlete.displayName + ': ' + (cat.name === 'passing' ? `${pickStat(L, s, 'C/ATT')}, ${pickStat(L, s, 'YDS')} yds, ${pickStat(L, s, 'TD')} TD, ${pickStat(L, s, 'INT')} INT` : cat.name === 'rushing' ? `${pickStat(L, s, 'CAR')} carries, ${pickStat(L, s, 'YDS')} yds, ${pickStat(L, s, 'TD')} TD` : `${pickStat(L, s, 'REC')} catches, ${pickStat(L, s, 'YDS')} yds, ${pickStat(L, s, 'TD')} TD`)); });
+      } else wrong.push('Box score is not available for this game.');
+      return { iso: r.e.date.slice(0, 10), date: dlab(r.e.date.slice(0, 10)), opp: r.opp, ha: r.ha, res: r.res, score: r.ms + '-' + r.ts, margin: r.ms - r.ts, out, right, wrong, top, rows: rowsT, mine: code, theirs: r.opp };
+    });
+    const inj = (injuries || []);
+    const metas = [...new Set(games.flatMap((g) => g.out))].map((nm) => { const back = per[0] && per[0].S && [...per[0].present].some((k) => nameOf(k) === nm); const f = inj.find((i) => i.player === nm); return { name: nm, status: back ? 'He is back: played the latest game.' : f ? (/^(active|probable)$/i.test(f.status) ? 'Listed ' + f.status + ' now, so he should be available.' : 'Still out (' + f.status + (f.reason ? ', ' + f.reason : '') + ').') : 'Not in the latest game and no injury is listed, so check before relying on him.' }; });
+    const mg = games.reduce((s, g) => s + g.margin, 0) / (games.length || 1);
+    const pat = pattern(games, metas, []); if (games.length) pat.splice(1, 0, 'Average margin ' + (mg > 0 ? '+' : '') + r1(mg) + '.');
+    return { games, pattern: pat };
+  }
+
+  // ---------- soccer: one game, found by date and opponent on ESPN's scoreboards ----------
+  const SOCL = ['eng.1', 'uefa.champions', 'esp.1', 'fra.1', 'ger.1', 'ita.1', 'uefa.europa'];
+  const prevDay = (d) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - 1); return x.toISOString().slice(0, 10); };
+  async function soccerDetail(c, x) {
+    const d0 = x[0].slice(0, 10), opp = nrm(x[3]); let ev = null, lg = '';
+    for (const l of SOCL) { for (const day of [d0, prevDay(d0)]) { const sb = await getJ(ESPN + 'soccer/' + l + '/scoreboard?dates=' + day.replace(/-/g, ''), 600000).catch(() => null); ev = ((sb && sb.events) || []).find((e) => e.competitions[0].competitors.some((q) => { const n = nrm(q.team.displayName); return n && opp && (n.includes(opp) || opp.includes(n)); })); if (ev) break; } if (ev) { lg = l; break; } }
+    if (!ev) return { rows: [], right: [], wrong: ['This match was not found on ESPN (cup and friendly games can be missing).'], top: [], mine: c, theirs: x[2] };
+    const S2 = await getJ(ESPN + 'soccer/' + lg + '/summary?event=' + ev.id, 600000), comp = ev.competitions[0], other = comp.competitors.find((q) => { const n = nrm(q.team.displayName); return n && opp && (n.includes(opp) || opp.includes(n)); }), me = comp.competitors.find((q) => q !== other);
+    const tms = (S2.boxscore && S2.boxscore.teams) || [], mt = tms.find((t) => String(t.team.id) === String(me.team.id)), ot = tms.find((t) => t !== mt);
+    const g = (t, k) => { const s = t && (t.statistics || []).find((z) => z.name === k); return s ? s.displayValue : '–'; };
+    const LAB = [['possessionPct', 'Possession %'], ['totalShots', 'Shots'], ['shotsOnTarget', 'Shots on target'], ['wonCorners', 'Corners'], ['foulsCommitted', 'Fouls'], ['yellowCards', 'Yellow cards'], ['redCards', 'Red cards'], ['saves', 'Saves'], ['passPct', 'Pass accuracy']];
+    const right = [], wrong = [], top = [], N = (k) => Number(g(mt, k)) || 0, O = (k) => Number(g(ot, k)) || 0, ms = Number(me.score), ts = Number(other.score);
+    if (mt && ot) {
+      if (N('totalShots') - O('totalShots') >= 5) right.push('Had ' + (N('totalShots') - O('totalShots')) + ' more shots'); else if (O('totalShots') - N('totalShots') >= 5) wrong.push('Allowed ' + (O('totalShots') - N('totalShots')) + ' more shots');
+      if (N('shotsOnTarget') - O('shotsOnTarget') >= 3) right.push('Far more shots on target (' + N('shotsOnTarget') + '-' + O('shotsOnTarget') + ')'); else if (O('shotsOnTarget') - N('shotsOnTarget') >= 3) wrong.push('Far fewer shots on target (' + N('shotsOnTarget') + '-' + O('shotsOnTarget') + ')');
+      if (N('possessionPct') >= 60) right.push('Controlled the ball (' + N('possessionPct') + '% possession)');
+      if (N('redCards') > 0) wrong.push('Played with ten men'); if (O('redCards') > 0) right.push('Opponent was reduced to ten');
+    }
+    if (ms >= 3) right.push('Scored ' + ms); if (ts >= 3) wrong.push('Conceded ' + ts); if (ms === 0) wrong.push('Failed to score'); if (ts === 0) right.push('Kept a clean sheet');
+    (S2.keyEvents || []).filter((k) => /goal|card|penalty/i.test((k.type && k.type.text) || '')).slice(0, 10).forEach((k) => top.push(((k.clock && k.clock.displayValue) || '') + ' ' + (k.text || (k.type && k.type.text) || '')));
+    const pv = (t, k) => (k === 'passPct' ? Math.round(Number(g(t, k)) * 100) + '%' : g(t, k));
+    return { rows: mt && ot ? LAB.map(([k, l]) => [l, pv(mt, k), pv(ot, k), null]) : [], right, wrong, top, mine: c, theirs: x[2] };
+  }
+  const nflCode = (a) => ({ LAR: 'LA', WSH: 'WAS', JAX: 'JAC' }[a] || a);
+  const dayGap = (a, b) => Math.abs(new Date(a.slice(0, 10) + 'T12:00:00Z') - new Date(b.slice(0, 10) + 'T12:00:00Z')) / 86400000;
+  const nflInj = (c) => { const I = G.nflinfo.find((q) => (q.away && q.away.team === c) || (q.home && q.home.team === c)); const t = I && (I.away.team === c ? I.away : I.home); return (t && t.injuries) || []; };
+  const analysisFor = (sp, c) => (sp === 'nba' ? ensureBoxes().then(() => nbaAnalysis(c)) : nflAnalysis(c, nflInj(c)));
+  // Make each row of a "last 5 games" card tappable: stats, what went right and wrong, who was missing.
+  function recentRows(card, tb, c, gs) {
+    const sp = S.sport, trs = [...tb.querySelectorAll('tr')].slice(1); let cache = null;
+    const getA = () => cache || (cache = analysisFor(sp, c));
+    trs.forEach((tr, i) => {
+      const x = gs[i]; if (!x) return;
+      tr.classList.add('hxrow'); tr.title = 'Tap for the stats from this game';
+      const dr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.className = 'hxd'; dr.hidden = true; dr.append(td); tr.after(dr);
+      tr.onclick = async () => {
+        dr.hidden = !dr.hidden; tr.classList.toggle('open', !dr.hidden); if (dr.hidden || td.dataset.done) return; td.dataset.done = '1'; td.replaceChildren(h('div', 'note', 'Loading…'));
+        try {
+          let d, g = { opp: x[2], out: [] };
+          if (sp === 'fb') d = await soccerDetail(c, x);
+          else { const a = await getA(); const m = a.games.find((q) => dayGap(q.iso, x[0]) <= 1.01 && (sp === 'nfl' || nflCode(q.opp) === x[2] || q.opp === x[2])); if (!m) throw new Error('none'); d = m; g = m; }
+          td.replaceChildren(...detail(d, g));
+        } catch (e) { td.dataset.done = ''; td.replaceChildren(h('div', 'note', 'Could not load this game right now. Tap again to retry.')); }
+      };
+    });
+    if (sp === 'nba' || sp === 'nfl') {
+      const pat = h('div', 'hxpat'); pat.hidden = true; const b = h('button', 'chip', 'The pattern: key players out, and where they are slipping');
+      b.onclick = async () => { pat.hidden = !pat.hidden; if (pat.hidden || pat.dataset.done) return; pat.dataset.done = '1'; pat.replaceChildren(h('div', 'note', 'Loading…')); try { const a = await getA(); pat.replaceChildren(el('h4', 'The pattern'), list(a.pattern)); } catch (e) { pat.dataset.done = ''; pat.replaceChildren(h('div', 'note', 'Could not load this right now.')); } };
+      card.append(b, pat);
+    }
+    card.append(h('div', 'note', 'Tap any game for its stats and what went right and wrong.'));
+  }
+  // NFL: run vs pass for both teams, offence and defence, with league ranks (1 = best of 32)
+  function defCard(g) {
+    const I0 = G.nflinfo.find((q) => q.id === g.id), TT = (c) => (G.nflteams || []).find((q) => q.team === c), I = I0 && I0.away && I0.home ? I0 : (TT(g.away) && TT(g.home) ? { away: { team: g.away, style: TT(g.away) }, home: { team: g.home, style: TT(g.home) } } : null); if (!I) return null;
+    const ord = (n) => (n == null ? '' : n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+    const val = (v, r) => (v == null ? '–' : v + (r ? '  (' + ord(r) + ')' : ''));
+    const F = (t) => { const T5 = S.cmp === 'l5' && TT(t.team) && TT(t.team).l5; if (T5) return { team: t.team, oP: T5.o_pass, oPr: T5.o_pass_rank, oR: T5.o_rush, oRr: T5.o_rush_rank, dP: T5.d_pass, dPr: T5.d_pass_rank, dR: T5.d_rush, dRr: T5.d_rush_rank, share: null }; const s = { ...(TT(t.team) || {}), ...(t.style || {}) }; for (const k of Object.keys(TT(t.team) || {})) if (s[k] == null) s[k] = TT(t.team)[k]; return { team: t.team, oP: s.o_pass != null ? s.o_pass : s.pass_ypg, oPr: s.o_pass_rank, oR: s.o_rush != null ? s.o_rush : s.rush_ypg, oRr: s.o_rush_rank, dP: s.d_pass, dPr: s.d_pass_rank, dR: s.d_rush, dRr: s.d_rush_rank, share: s.pass_share }; };
+    const A = F(I.away), B = F(I.home); if (A.dP == null && B.dP == null) return null;
+    const d = h('div', 'card'); add(d, h('h3', null, 'Run vs pass: strengths and leaks'), h('small', null, (S.cmp === 'l5' ? 'Last 5 games. ' : 'Season. ') + 'Yards per game. Rank is out of 32 and 1st is best: most yards gained on offence, fewest allowed on defence.'));
+    const wrap = h('div', 'hxleakg');
+    [A, B].forEach((t) => {
+      const b = h('div', 'hxleak'); b.append(h('h4', null, t.team));
+      const tb = document.createElement('table'); tb.className = 'rstbl'; tb.innerHTML = '<tr><th></th><th class="n">Pass</th><th class="n">Run</th></tr>';
+      [['Offence gains', val(t.oP, t.oPr), val(t.oR, t.oRr)], ['Defence allows', val(t.dP, t.dPr), val(t.dR, t.dRr)]].forEach((r) => { const tr = document.createElement('tr'); r.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i) td.className = 'n'; tr.append(td); }); tb.append(tr); });
+      b.append(tb);
+      const notes = [];
+      if (t.dPr != null && t.dRr != null) notes.push('Defence gives up more through the ' + (t.dPr >= t.dRr ? 'AIR (pass rank ' + ord(t.dPr) + ' vs run ' + ord(t.dRr) + ')' : 'GROUND (run rank ' + ord(t.dRr) + ' vs pass ' + ord(t.dPr) + ')'));
+      if (t.oPr != null && t.oRr != null) notes.push('Offence is stronger ' + (t.oPr <= t.oRr ? 'passing (' + ord(t.oPr) + ' vs run ' + ord(t.oRr) + ')' : 'running (' + ord(t.oRr) + ' vs pass ' + ord(t.oPr) + ')'));
+      if (t.share != null) notes.push(t.share + '% of plays are passes');
+      b.append(list(notes)); wrap.append(b);
+    });
+    d.append(wrap);
+    const mu = []; const line = (a, o, kind) => { const gain = kind === 'pass' ? a.oP : a.oR, gr = kind === 'pass' ? a.oPr : a.oRr, al = kind === 'pass' ? o.dP : o.dR, ar = kind === 'pass' ? o.dPr : o.dRr; if (gain == null || al == null) return; const yv = (v, r) => v + ' yds' + (r ? ', ' + ord(r) + ' in the league' : ''); mu.push(a.team + ' ' + kind + ' offence (' + yv(gain, gr) + ') vs ' + o.team + ' ' + kind + ' defence (allows ' + yv(al, ar) + ')'); };
+    line(A, B, 'pass'); line(A, B, 'run'); line(B, A, 'pass'); line(B, A, 'run');
+    if (mu.length) { d.append(h('h4', null, 'Head to head')); d.append(list(mu)); }
+    return d;
+  }
+
+  // ---------- LIVE PAGE ----------
+  const SPORTS = [['nba', 'basketball/nba', 'NBA'], ['nfl', 'football/nfl', 'NFL'], ['fb', 'soccer/eng.1', 'Premier League'], ['fb', 'soccer/esp.1', 'La Liga'], ['fb', 'soccer/uefa.champions', 'Champions League'], ['fb', 'soccer/fra.1', 'Ligue 1'], ['fb', 'soccer/aus.1', 'A-League']];
+  const EMO = [[/touchdown/i, '🏈🙌'], [/field goal.*(good|made)|makes.*field goal/i, '🥅'], [/safety/i, '😮'], [/interception/i, '🧤'], [/fumble/i, '😱'], [/sack/i, '💥'], [/punt/i, '🦵'], [/kickoff/i, '🏈'], [/penalty|flag/i, '🚩'], [/two.point|2-pt/i, '2️⃣'], [/timeout/i, '⏱️'], [/two minute|end of (the )?(half|quarter|period|game)|end (period|game)|halftime|half time|full time/i, '🔔'],
+    [/own goal/i, '🙈⚽'], [/penalty.*(scored|goal)|goal/i, '⚽🔥'], [/red card/i, '🟥'], [/yellow card/i, '🟨'], [/substitution/i, '🔄'], [/var/i, '📺'], [/corner/i, '📐'], [/offside/i, '🚩'], [/save/i, '🧤'], [/shot|attempt/i, '🎯'], [/foul/i, '🟨'],
+    [/dunk/i, '💥'], [/three point|3-point|3pt/i, '🔥'], [/block/i, '🚫'], [/steal/i, '🤚'], [/turnover|travel|bad pass/i, '🙈'], [/free throw/i, '🎯'], [/rebound/i, '💪'], [/jump ball|tip/i, '🏀'], [/layup|jump shot|jumper|hook|floater|tip shot|shot/i, '🏀']];
+  const emoOf = (p) => { const s = (p.type || '') + ' ' + (p.text || ''); if (/miss/i.test(p.text || '') && !/field goal/i.test(s)) return /free throw|shot|jumper|layup|three/i.test(s) ? '❌' : '🏀'; const f = EMO.find(([re]) => re.test(s)); return f ? f[1] : p.scoring ? '✅' : '•'; };
+  const flatPlays = (S, sp) => {
+    if (sp === 'fb') { const c = (S.commentary || []).map((c) => ({ id: c.sequence, text: c.text, type: (c.play && c.play.type && c.play.type.text) || '', clock: (c.time && c.time.displayValue) || '', scoring: !!(c.play && c.play.scoringPlay) })); if (c.length) return c; return (S.keyEvents || []).map((k, i) => ({ id: i, text: k.text || (k.type && k.type.text) || '', type: (k.type && k.type.text) || '', clock: (k.clock && k.clock.displayValue) || '', scoring: !!k.scoringPlay })); }
+    const raw = S.plays && S.plays.length ? S.plays : [...((S.drives && S.drives.previous) || []), ...((S.drives && S.drives.current) ? [S.drives.current] : [])].flatMap((d) => d.plays || []);
+    return raw.map((p) => ({ id: p.id, text: p.text || (p.type && p.type.text) || '', type: (p.type && p.type.text) || '', clock: ((p.period && (p.period.displayValue || 'Q' + p.period.number)) || '') + (p.clock && p.clock.displayValue ? ' ' + p.clock.displayValue : ''), scoring: !!p.scoringPlay, away: p.awayScore, home: p.homeScore }));
+  };
+
+  let lview = { mode: 'list' }, lpg = null, ltimer = 0;
+  async function board() {
+    const ymd = (off) => new Date(Date.now() + off * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    const one = (sp, path, lg, q, ttl) => getJ(ESPN + path + '/scoreboard' + q, ttl).then((j) => (j.events || []).map((e) => ({ sp, path, lg, e }))).catch(() => []);
+    const jobs = SPORTS.flatMap(([sp, path, lg]) => [() => one(sp, path, lg, '', 12000), () => one(sp, path, lg, '?dates=' + ymd(-1), 600000)]), res = [];
+    for (let i = 0; i < jobs.length; i += 4) res.push(...(await Promise.all(jobs.slice(i, i + 4).map((f) => f())))); // small batches: ESPN drops bursts
+    const seen = new Set(); return res.flat().filter((g) => { const k = g.path + g.e.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+  const side = (c) => ({ name: (c.team && (c.team.abbreviation || c.team.shortDisplayName)) || '?', full: c.team && c.team.displayName, score: c.score, logo: c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href)), color: c.team && c.team.color ? '#' + c.team.color : '', win: c.winner });
+  const tile = (g) => {
+    const comp = g.e.competitions[0], hm = side(comp.competitors.find((c) => c.homeAway === 'home')), aw = side(comp.competitors.find((c) => c.homeAway === 'away')), st = g.e.status.type;
+    const b = h('button', 'hxtile' + (st.state === 'in' ? ' on' : '')), top = h('div', 'hxtt');
+    top.append(h('span', 'hxst ' + st.state, st.state === 'in' ? 'LIVE' : st.state === 'post' ? 'FINAL' : new Date(g.e.date).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }).toUpperCase()), h('small', null, st.state === 'in' ? st.shortDetail : g.lg));
+    if (aw.color) b.style.setProperty('--a', aw.color); if (hm.color) b.style.setProperty('--h', hm.color);
+    const row = (s) => { const d = h('div', 'hxtr' + (st.state === 'post' ? (s.win ? ' w' : ' l') : '')); if (s.logo) { const im = document.createElement('img'); im.src = s.logo; im.alt = ''; im.loading = 'lazy'; d.append(im); } d.append(h('b', null, s.name), h('span', null, st.state === 'pre' ? '' : String(s.score))); return d; };
+    add(b, top, row(aw), row(hm)); b.onclick = () => { lview = { mode: 'game', g }; paint(); }; return b;
+  };
+  async function paint() {
+    if (!lpg || !lpg.isConnected || S.page !== 'live') { clearInterval(ltimer); ltimer = 0; return; }
+    if (lview.mode === 'game') return paintGame();
+    let all = []; try { all = await board(); } catch (e) { /* offline */ }
+    if (!lpg.isConnected || lview.mode !== 'list') return;
+    const live = all.filter((g) => g.e.status.type.state === 'in'), pre = all.filter((g) => g.e.status.type.state === 'pre' && new Date(g.e.date) - Date.now() < 12 * 3600000).sort((a, b) => (a.e.date < b.e.date ? -1 : 1)), post = all.filter((g) => g.e.status.type.state === 'post' && Date.now() - new Date(g.e.date) < 20 * 3600000);
+    const sec = (t, a, empty) => { const s = h('div', 'hxsec'); s.append(h('h3', null, t + (a.length ? ' · ' + a.length : ''))); if (a.length) { const gr = h('div', 'hxgrid'); a.forEach((g) => gr.append(tile(g))); s.append(gr); } else if (empty) s.append(h('div', 'note', empty)); return s; };
+    lpg.replaceChildren(h('h1', null, 'Live games'), sec('Live now', live, 'No games are on right now. Games starting soon and finished today are below.'), sec('Starting in the next 12 hours', pre), sec('Finished today', post), h('div', 'note', 'NBA, NFL and soccer. Updates every 15 seconds while this page is open. Tap a game for the play-by-play.'));
+  }
+  async function paintGame() {
+    const g = lview.g, my = lview, id = g.id || g.e.id; let S2 = null;
+    try { S2 = await getJ(ESPN + g.path + '/summary?event=' + id, 8000); } catch (e) { /* keep last */ }
+    if (!lpg.isConnected || lview !== my) return;
+    const hd = S2 && S2.header && S2.header.competitions && S2.header.competitions[0], comp = hd || (g.e && g.e.competitions[0]);
+    if (!comp) { lpg.replaceChildren(h('div', 'note', 'This game could not be loaded right now.')); return; }
+    const st = (hd && hd.status && hd.status.type) || (g.e && g.e.status.type) || {}, clock = (hd && hd.status && hd.status.displayClock) || '';
+    const hm = side(comp.competitors.find((c) => c.homeAway === 'home')), aw = side(comp.competitors.find((c) => c.homeAway === 'away'));
+    const bk = h('button', 'chip', '‹ Live games'); bk.onclick = () => { lview = { mode: 'list' }; paint(); };
+    const sb = h('div', 'hxscore'); if (aw.color) sb.style.setProperty('--a', aw.color); if (hm.color) sb.style.setProperty('--h', hm.color); const tm = (s) => { const d = h('div', 'hxteam'); if (s.logo) { const im = document.createElement('img'); im.src = s.logo; im.alt = ''; d.append(im); } d.append(h('b', null, s.full || s.name), h('strong', null, String(s.score == null ? 0 : s.score))); return d; };
+    add(sb, tm(aw), h('div', 'hxmid', (st.state === 'in' ? '🔴 LIVE · ' : '') + (st.detail || st.description || '') + (clock && st.state === 'in' ? ' ' + clock : '')), tm(hm));
+    const feed = h('div', 'hxfeed'), plays = S2 ? flatPlays(S2, g.sp) : [];
+    if (!plays.length) feed.append(h('div', 'note', st.state === 'pre' ? 'This game has not started. The feed begins at kick-off or tip-off.' : 'No play-by-play yet for this game.'));
+    plays.slice().reverse().slice(0, 300).forEach((p) => { const r = h('div', 'hxplay' + (p.scoring ? ' sc' : '')); r.append(h('span', 'hxemo', emoOf(p)), h('span', 'hxclk', p.clock || '')); const t = h('div', 'hxtxt'); t.append(h('span', null, p.text)); if (p.scoring && p.away != null) t.append(h('b', 'hxps', aw.name + ' ' + p.away + ' – ' + p.home + ' ' + hm.name)); r.append(t); feed.append(r); });
+    let stats = null; const tb = S2 && S2.boxscore && S2.boxscore.teams;
+    if (tb && tb.length === 2 && (tb[0].statistics || []).length) {
+      const t = document.createElement('table'); t.innerHTML = '<tr><th></th><th class="n">' + aw.name + '</th><th class="n">' + hm.name + '</th></tr>';
+      const A2 = tb.find((x) => x.homeAway === 'away') || tb[0], H2 = tb.find((x) => x !== A2);
+      (A2.statistics || []).slice(0, 14).forEach((s) => { const o = (H2.statistics || []).find((q) => q.name === s.name); if (!o) return; const tr = document.createElement('tr'); [s.label || s.name, s.displayValue, o.displayValue].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i) td.className = 'n'; tr.append(td); }); t.append(tr); });
+      stats = h('div', 'card'); add(stats, h('h3', null, 'Team stats'), t);
+    }
+    lpg.replaceChildren(...[bk, sb, feed, stats].filter(Boolean));
+    clearInterval(ltimer); ltimer = setInterval(paint, st.state === 'in' ? 10000 : 60000);
+  }
+  function renderLive(pg) { lpg = pg; if (lview.mode === 'list') pg.replaceChildren(h('h1', null, 'Live games'), h('div', 'note', 'Loading…')); paint(); clearInterval(ltimer); ltimer = setInterval(paint, 15000); }
+  // From a game's "LIVE" line: open its play-by-play feed.
+  function liveBtn(note, lv) {
+    const path = S.sport === 'nba' ? 'basketball/nba' : S.sport === 'nfl' ? 'football/nfl' : S.sport === 'fb' ? 'soccer/' + (S.fbl === 'Champions League' ? 'uefa.champions' : 'eng.1') : null; if (!path || !lv.espn_id) return;
+    const b = h('button', 'chip', 'Live feed ›'); b.style.marginLeft = '10px'; b.onclick = () => { lview = { mode: 'game', g: { sp: S.sport, path, id: lv.espn_id } }; S.page = 'live'; render(); }; note.append(b);
+  }
+
+  // ---------- NBA depth: shooting, scoring sources, ball control and what each team allows (Season or Last 5), with league ranks ----------
+  const ordn = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  const cmpRow = (cmp, lab, a, b, hi, d, ra, rb, unit) => {
+    a = Number(a); b = Number(b); if (!isFinite(a) || !isFinite(b)) return;
+    const mx = Math.max(Math.abs(a), Math.abs(b), 1), r = h('div', 'cmp'), txt = (v, rk) => fix(v, d) + (unit || '') + (rk ? ' (' + ordn(rk) + ')' : '');
+    const l = h('div', 'l', txt(a, ra)), rr = h('div', 'rr', txt(b, rb)), li = h('i'), ri = h('i');
+    li.style.width = (100 * Math.abs(a)) / mx + '%'; ri.style.width = (100 * Math.abs(b)) / mx + '%';
+    const aw = hi ? a > b : a < b, bw = hi ? b > a : b < a;
+    li.style.background = aw ? 'var(--green)' : bw ? 'var(--red)' : '#6b7078'; ri.style.background = bw ? 'var(--green)' : aw ? 'var(--red)' : '#6b7078'; li.style.opacity = ri.style.opacity = 1;
+    l.append(li); rr.append(ri); add(r, l, h('div', 'c', lab), rr); cmp.append(r);
+  };
+  const nbaT = (c) => (G.nbateams || []).find((q) => q.team === c);
+  function nbaRows(cmp, g) {
+    const ta = nbaT(g.away), tb = nbaT(g.home); if (!ta || !tb) return; const w = S.cmp === 'l5' ? 'l5' : 's', a = ta[w], b = tb[w]; if (!a || !b || !a.n || !b.n) return;
+    const sub = (t) => cmp.append(h('div', 'hxsub', t)), R = (lab, k, hi, d, unit) => cmpRow(cmp, lab, a[k], b[k], hi, d == null ? 1 : d, a[k + '_rk'], b[k + '_rk'], unit);
+    sub('Scoring and shooting'); R('Field goal %', 'fg_pct', true, 1, '%'); R('Three-point %', 'tp_pct', true, 1, '%'); R('Threes made', 'tpm', true); R('Threes attempted', 'tpa', true); R('Free throw %', 'ft_pct', true, 1, '%'); R('Free throws attempted', 'fta', true);
+    sub('Where the points come from'); R('Points in the paint', 'paint', true); R('Fast-break points', 'fb', true); R('Second-chance points', 'sc', true); R('Points off turnovers', 'pot', true); R('Bench points', 'bench', true);
+    sub('Ball control and boards'); R('Rebounds', 'reb', true); R('Offensive rebounds', 'orb', true); R('Assists', 'ast', true); R('Turnovers', 'tov', false); R('Steals', 'stl', true); R('Blocks', 'blk', true); R('Pace (possessions)', 'pace', true);
+    sub('Defence: what they allow'); R('Opp field goal %', 'o_fg_pct', false, 1, '%'); R('Opp three-point %', 'o_tp_pct', false, 1, '%'); R('Opp threes made', 'o_tpm', false); R('Opp points in the paint', 'o_paint', false); R('Opp fast-break points', 'o_fb', false); R('Opp second-chance points', 'o_sc', false); R('Opp points off turnovers', 'o_pot', false); R('Opp bench points', 'o_bench', false); R('Opp rebounds', 'o_reb', false); R('Opp assists', 'o_ast', false); R('Turnovers forced', 'forced_tov', true); R('Net rating (box score)', 'net', true);
+    cmp.append(h('div', 'note', (w === 'l5' ? 'Last 5 games' : 'Season') + ', per game. The number in brackets is the league rank out of 30 (1st is best). Built from our box scores.'));
+  }
+  // NBA: where each team scores and where its defence leaks, head to head
+  function nbaCard(g) {
+    const ta = nbaT(g.away), tb = nbaT(g.home); if (!ta || !tb) return null; const w = S.cmp === 'l5' ? 'l5' : 's', A2 = ta[w], B2 = tb[w]; if (!A2 || !B2 || !A2.n || !B2.n) return null;
+    const SRC = [['paint', 'o_paint', 'the paint', 'Points in the paint'], ['tpm', 'o_tpm', 'threes', 'Threes made'], ['fb', 'o_fb', 'fast breaks', 'Fast-break points'], ['sc', 'o_sc', 'second chances', 'Second-chance points'], ['pot', 'o_pot', 'turnovers', 'Points off turnovers']];
+    const d = h('div', 'card'); add(d, h('h3', null, 'Where teams score and where they leak'), h('small', null, (w === 'l5' ? 'Last 5 games. ' : 'Season. ') + 'Rank out of 30, 1st is best (most scored, fewest allowed).'));
+    const wrap = h('div', 'hxleakg');
+    [[g.away, A2], [g.home, B2]].forEach(([c, t]) => {
+      const b = h('div', 'hxleak'); b.append(h('h4', null, c));
+      const best = SRC.filter(([k]) => t[k + '_rk']).sort((x, y) => t[x[0] + '_rk'] - t[y[0] + '_rk'])[0], worst = SRC.filter(([, o]) => t[o + '_rk']).sort((x, y) => t[y[1] + '_rk'] - t[x[1] + '_rk'])[0];
+      const notes = []; if (best) notes.push('Scores best through ' + best[2] + ' (' + fix(t[best[0]], 1) + ', ' + ordn(t[best[0] + '_rk']) + ')'); if (worst) notes.push('Defence leaks most through ' + worst[2] + ' (allows ' + fix(t[worst[1]], 1) + ', ' + ordn(t[worst[1] + '_rk']) + ')');
+      if (t.tp_pct_rk) notes.push('Shoots ' + fix(t.fg_pct, 1) + '% overall and ' + fix(t.tp_pct, 1) + '% from three (' + ordn(t.tp_pct_rk) + ' from three)');
+      notes.push('Net rating ' + (t.net > 0 ? '+' : '') + fix(t.net, 1) + ' (' + ordn(t.net_rk) + '), pace ' + fix(t.pace, 1)); b.append(list(notes)); wrap.append(b);
+    });
+    d.append(wrap);
+    const mu = []; const line = (x, o, k) => { const [sk, dk, nm] = k; if (x[sk] == null || o[dk] == null) return; mu.push(nm + ': ' + x.c + ' ' + fix(x[sk], 1) + ' (' + ordn(x[sk + '_rk']) + ') vs ' + o.c + ' allows ' + fix(o[dk], 1) + ' (' + ordn(o[dk + '_rk']) + ')'); };
+    const XA = { ...A2, c: g.away }, XB = { ...B2, c: g.home }; SRC.forEach((k) => { line(XA, XB, k); line(XB, XA, k); });
+    if (mu.length) { d.append(h('h4', null, 'Head to head')); d.append(list(mu)); }
+    return d;
+  }
+  return { nbaRows, nbaCard, recentRows, defCard, renderLive, liveBtn, reset: () => { lview = { mode: 'list' }; } };
+})();
+
 function renderNflTeam(m, g) {
   const A = nflTeam(g.away), B = nflTeam(g.home), n = g.nfl; const num = (x) => Number(x) || 0;
   const head = h('div', 'card'); const tt = h('div', 'tt'); const side = (c, t, role) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, t ? t.name.split(' ').slice(-1)[0] : c), h('small', null, (t ? t.record + ' · ' : '') + role))); return d; };
@@ -1156,13 +1546,16 @@ function renderNflTeam(m, g) {
   const cmp = h('div', 'card'); add(cmp, add(h('h3', null, 'Team comparison'), cmpToggle()));
   if (A && B) {
     const rowReal = (lab, a, b, hi = true, d = 1) => { a = num(a); b = num(b); const mx2 = Math.max(Math.abs(a), Math.abs(b), 1); const r = h('div', 'cmp'); const sf = lab.indexOf('%') >= 0 ? '%' : ''; const l = h('div', 'l', fix(a, d) + sf), rr = h('div', 'rr', fix(b, d) + sf); const li = h('i'), ri = h('i'); li.style.width = (100 * Math.abs(a)) / mx2 + '%'; ri.style.width = (100 * Math.abs(b)) / mx2 + '%'; const aw = hi ? a > b : a < b, bw = hi ? b > a : b < a; li.style.background = aw ? 'var(--green)' : bw ? 'var(--red)' : '#6b7078'; ri.style.background = bw ? 'var(--green)' : aw ? 'var(--red)' : '#6b7078'; li.style.opacity = ri.style.opacity = 1; l.append(li); rr.append(ri); add(r, l, h('div', 'c', lab), rr); cmp.append(r); };
-    const row = (...ar) => { if (S.cmp !== 'l5') rowReal(...ar); }; if (S.cmp === 'l5') l5Compare(rowReal, g, A, B);
+    const row = (...ar) => { if (S.cmp !== 'l5') rowReal(...ar); }; if (S.cmp === 'l5') nflL5(rowReal, g, A, B);
     const ia = inf0 && inf0.away, ib = inf0 && inf0.home; const sa = (ia && ia.style) || {}, sb = (ib && ib.style) || {};
     if (ia && ib) { row('Offence rating', ia.off_rating, ib.off_rating); row('Defence rating', ia.def_rating, ib.def_rating); row('Offence rank', ia.off_rank, ib.off_rank, false, 0); row('Defence rank', ia.def_rank, ib.def_rank, false, 0); }
     row('Points per game', A.pf, B.pf); row('Points allowed', A.pa, B.pa, false); row('Point margin', A.margin, B.margin); row('Away PF / Home PF', A.away_pf, B.home_pf); row('Away PA / Home PA', A.away_pa, B.home_pa, false); row('Last 3 PF', A.l3_pf, B.l3_pf); row('Last 3 PA', A.l3_pa, B.l3_pa, false); row('Avg game total', A.avg_total, B.avg_total); row('Best game', A.best, B.best);
-    if (ia && ib && sa.pass_ypg != null) { row('Pass yards per game', sa.pass_ypg, sb.pass_ypg); row('Rush yards per game', sa.rush_ypg, sb.rush_ypg); row('Pass yards allowed', sa.d_pass, sb.d_pass, false); row('Rush yards allowed', sa.d_rush, sb.d_rush, false); row('Third down %', sa.o_third, sb.o_third, true, 0); row('Red zone %', sa.o_rz, sb.o_rz, true, 0); row('Sacks allowed', sa.sacks_allowed, sb.sacks_allowed, false, 0); row('Sacks made', sa.d_sacks, sb.d_sacks, true, 0); row('Takeaways', sa.takeaways, sb.takeaways, true, 0); row('Turnovers', sa.turnovers, sb.turnovers, false, 0); }
+    if (ia && ib && sa.pass_ypg != null) { row('Pass yards per game', sa.pass_ypg, sb.pass_ypg); row('Rush yards per game', sa.rush_ypg, sb.rush_ypg); row('Pass yards allowed', sa.d_pass, sb.d_pass, false); row('Pass offence rank (1 = most yards)', sa.o_pass_rank, sb.o_pass_rank, false, 0); row('Rush offence rank (1 = most yards)', sa.o_rush_rank, sb.o_rush_rank, false, 0); row('Pass defence rank (1 = fewest allowed)', sa.d_pass_rank, sb.d_pass_rank, false, 0); row('Rush defence rank (1 = fewest allowed)', sa.d_rush_rank, sb.d_rush_rank, false, 0); row('Rush yards allowed', sa.d_rush, sb.d_rush, false); row('Third down %', sa.o_third, sb.o_third, true, 0); row('Red zone %', sa.o_rz, sb.o_rz, true, 0); row('Sacks allowed', sa.sacks_allowed, sb.sacks_allowed, false, 0); row('Sacks made', sa.d_sacks, sb.d_sacks, true, 0); row('Takeaways', sa.takeaways, sb.takeaways, true, 0); row('Turnovers', sa.turnovers, sb.turnovers, false, 0); }
+    { const ta = (G.nflteams || []).find((q) => q.team === g.away), tb2 = (G.nflteams || []).find((q) => q.team === g.home);
+      if (ta && tb2 && !(ia && ib && sa.pass_ypg != null)) { if (ta.off_rating != null && !(ia && ib)) { row('Offence rating', ta.off_rating, tb2.off_rating); row('Defence rating', ta.def_rating, tb2.def_rating); row('Offence rank', ta.off_rank, tb2.off_rank, false, 0); row('Defence rank', ta.def_rank, tb2.def_rank, false, 0); } row('Pass yards per game', ta.o_pass, tb2.o_pass); row('Rush yards per game', ta.o_rush, tb2.o_rush); row('Pass yards allowed', ta.d_pass, tb2.d_pass, false); row('Rush yards allowed', ta.d_rush, tb2.d_rush, false); row('Pass offence rank (1 = most yards)', ta.o_pass_rank, tb2.o_pass_rank, false, 0); row('Rush offence rank (1 = most yards)', ta.o_rush_rank, tb2.o_rush_rank, false, 0); row('Pass defence rank (1 = fewest allowed)', ta.d_pass_rank, tb2.d_pass_rank, false, 0); row('Rush defence rank (1 = fewest allowed)', ta.d_rush_rank, tb2.d_rush_rank, false, 0); if (ta.o_third != null) { row('Third down %', ta.o_third, tb2.o_third, true, 0); row('Red zone %', ta.o_rz, tb2.o_rz, true, 0); row('Sacks allowed', ta.sacks_allowed, tb2.sacks_allowed, false, 0); row('Sacks made', ta.d_sacks, tb2.d_sacks, true, 0); row('Takeaways', ta.takeaways, tb2.takeaways, true, 0); row('Turnovers', ta.turnovers, tb2.turnovers, false, 0); } } }
   } else cmp.append(h('div', 'note', 'No team stats for this game yet.'));
   m.append(cmp);
+  { const dcard = HX.defCard(g); if (dcard) m.append(dcard); }
   const inf = G.nflinfo.find((x) => x.id === g.id);
   if (inf && inf.matchup && inf.matchup.length) { const mc = h('div', 'card'); mc.append(add(h('h3', null, 'Matchup notes'))); inf.matchup.filter((t) => !/total|posted|lean/i.test(t)).forEach((t) => mc.append(h('p', 'note', t))); m.append(mc); }
   const grid = h('div', 'grid g2'); m.append(grid);
@@ -1175,7 +1568,7 @@ function renderNflResults(m, g) {
   if (!lv || lv.state === 'pre') { m.append(h('div', 'empty', 'The box score appears once the game starts.')); return; }
   const head = h('div', 'card'); const tt = h('div', 'tt one'); const sd = (c, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, c)), h('span', null, sc)); return d; };
   add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), flip(sd(lv.home_code, lv.home_score))); head.append(tt);
-  try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr'); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT'))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 0, lv.away_score], [lv.home_code, 1, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* none */ }
+  try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr'); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT'))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 1, lv.away_score], [lv.home_code, 0, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* none */ }
   m.append(head);
   if (!box.length) { m.append(h('div', 'empty', 'Player stats for this game are not loaded yet.')); return; }
   const nice = (k) => k.split('.').pop().replace(/([A-Z])/g, ' $1').toLowerCase(); const pri = (k) => (/Yards|Touchdowns|completions|totalTackles|sacks|interceptions|receptions|Attempts|carries/i.test(k) ? 0 : 1);
@@ -1361,10 +1754,20 @@ function renderUfcFighters(m, f) {
   });
 }
 function renderUfcResult(m, f) {
-  const lvf = ufcLiveOf(f); if (lvf && f.status !== 'Final') { const c = h('div', 'card'); add(c, h('div', 'note', 'LIVE  ' + (lvf.status_text || '')), h('small', null, f.a + ' vs ' + f.b + ' · the result and fight stats appear once the fight is over.')); c.firstChild.style.color = 'var(--red)'; c.firstChild.style.fontWeight = '600'; m.append(c); return; }
-  const d = G.ufcd.find((x) => x.id === f.id); if (f.status !== 'Final' || !d) { m.append(h('div', 'empty', 'The result and fight stats appear once the fight is over.')); return; }
-  const head = h('div', 'card'); const tt = h('div', 't'); add(tt, add(h('div'), h('span', 'g', d.winner || f.result), h('small', null, (d.method || f.method || '') + ' · round ' + d.round + ' · ' + d.clock + ' · scheduled ' + d.scheduled_rounds + ' rounds'))); head.append(tt); m.append(head);
-  const A = (d.a && d.a.stats) || {}, B = (d.b && d.b.stats) || {}; const cmp = h('div', 'card'); add(cmp, add(h('h3', null, 'Fight stats'), h('small', null, f.a + ' vs ' + f.b)));
+  const lvf = ufcLiveOf(f); let d = G.ufcd.find((x) => x.id === f.id);
+  if (lvf && !(f.status === 'Final' && d)) { // on now, or just over and the full detail is not in yet: stats from the live feed
+    const pl = G.box.filter((b) => b.sport === 'ufc' && String(b.espn_id) === String(lvf.espn_id)).map((b) => { let st = {}; try { st = JSON.parse(b.stats || '{}'); } catch (e) { st = {}; } return { name: b.player, stats: st }; });
+    let a = pl.find((p) => nrm(p.name) === nrm(f.a)), b = pl.find((p) => nrm(p.name) === nrm(f.b));
+    if (pl.length === 2 && !!a !== !!b) { if (a) b = pl.find((p) => p !== a); else a = pl.find((p) => p !== b); } // late opponent change
+    const on = lvf.state === 'in'; let ex = {}; try { ex = JSON.parse(lvf.extra || '{}') || {}; } catch (e) { /* none */ }
+    const c = h('div', 'card'); add(c, h('div', 'note', on ? 'LIVE  ' + (lvf.status_text || '') : 'FINAL' + (ex.winner ? ' · ' + ex.winner + ' won' : '')), h('small', null, (a ? a.name : f.a) + ' vs ' + (b ? b.name : f.b)));
+    if (on) { c.firstChild.style.color = 'var(--red)'; } c.firstChild.style.fontWeight = '600'; m.append(c);
+    if (!a || !b) { m.append(h('div', 'empty', 'Live stats appear once the first round is under way.')); return; }
+    d = { a, b, live: true };
+  }
+  if (!d || (!d.live && f.status !== 'Final')) { m.append(h('div', 'empty', 'The result and fight stats appear once the fight is over.')); return; }
+  if (!d.live) { const head = h('div', 'card'); const tt = h('div', 't'); add(tt, add(h('div'), h('span', 'g', d.winner || f.result), h('small', null, (d.method || f.method || '') + ' · round ' + d.round + ' · ' + d.clock + ' · scheduled ' + d.scheduled_rounds + ' rounds'))); head.append(tt); m.append(head); }
+  const A = (d.a && d.a.stats) || {}, B = (d.b && d.b.stats) || {}; const cmp = h('div', 'card'); add(cmp, add(h('h3', null, d.live ? 'Fight stats · live' : 'Fight stats'), h('small', null, d.live ? d.a.name + ' vs ' + d.b.name : f.a + ' vs ' + f.b)));
   const row = (lab, a, b, hi = true) => { a = Number(a) || 0; b = Number(b) || 0; const mx2 = Math.max(a, b, 1); const r = h('div', 'cmp'); const l = h('div', 'l', a), rr = h('div', 'rr', b); const li = h('i'), ri = h('i'); li.style.width = (100 * a) / mx2 + '%'; ri.style.width = (100 * b) / mx2 + '%'; const aw = hi ? a > b : a < b, bw = hi ? b > a : b < a; li.style.background = aw ? 'var(--green)' : bw ? 'var(--red)' : '#6b7078'; ri.style.background = bw ? 'var(--green)' : aw ? 'var(--red)' : '#6b7078'; li.style.opacity = ri.style.opacity = 1; l.append(li); rr.append(ri); add(r, l, h('div', 'c', lab), rr); cmp.append(r); };
   row('Knockdowns', A.knockDowns, B.knockDowns); row('Sig. strikes landed', A.sigStrikesLanded, B.sigStrikesLanded); row('Sig. strikes attempted', A.sigStrikesAttempted, B.sigStrikesAttempted); row('Total strikes landed', A.totalStrikesLanded, B.totalStrikesLanded); row('Head strikes landed', (A.sigDistanceHeadStrikesLanded || 0) + (A.sigClinchHeadStrikesLanded || 0) + (A.sigGroundHeadStrikesLanded || 0), (B.sigDistanceHeadStrikesLanded || 0) + (B.sigClinchHeadStrikesLanded || 0) + (B.sigGroundHeadStrikesLanded || 0));
   row('Takedowns landed', A.takedownsLanded, B.takedownsLanded); row('Takedowns attempted', A.takedownsAttempted, B.takedownsAttempted); row('Submission attempts', A.submissions, B.submissions); row('Control time (seconds)', A.timeInControl, B.timeInControl); m.append(cmp);
@@ -1377,7 +1780,7 @@ function renderResults(m, g) {
   const head = h('div', 'card'); const tt = h('div', 'tt one');
   const sd = (c, sc) => { const d = h('div', 't'); add(d, logo(c), add(h('div'), h('span', null, gname(c)), h('small', null, c))); d.append(h('span', null, sc)); return d; };
   add(tt, sd(lv.away_code, lv.away_score), h('div', 'note', lv.state === 'in' ? 'LIVE ' + (lv.status_text || '') : 'FINAL'), flip(sd(lv.home_code, lv.home_score))); head.append(tt);
-  try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr', null); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3)))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 0, lv.away_score], [lv.home_code, 1, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* no linescore */ }
+  try { const ls = JSON.parse(lv.linescore || '[]'); if (ls.length) { const t = h('table', 'ls'); const hr = h('tr', null); hr.append(h('th')); ls.forEach((_, i) => hr.append(h('th', null, i < 4 ? 'Q' + (i + 1) : 'OT' + (i - 3)))); hr.append(h('th', null, 'T')); t.append(hr); [[lv.away_code, 1, lv.away_score], [lv.home_code, 0, lv.home_score]].forEach(([c, k, tot]) => { const tr = h('tr'); tr.append(h('td', null, c)); ls.forEach((q) => tr.append(h('td', null, q[k]))); tr.append(h('td', null, tot)); t.append(tr); }); head.append(t); } } catch (e) { /* no linescore */ }
   m.append(head);
   const stats = [...new Set(G.props.filter((p) => p.game === g.id).map((p) => p.stat))];
   const tabs = h('div', 'tabs'); (stats.length ? Object.keys(STATS).filter((k) => stats.includes(k)) : []).forEach((k) => { const b = h('button', 'tab' + (k === S.stat ? ' on' : ''), STATS[k]); b.onclick = () => { S.stat = k; render(); }; tabs.append(b); }); if (tabs.children.length) m.append(tabs);
@@ -1420,6 +1823,8 @@ async function softRefresh() {
   if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } }
   const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]);
   J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; });
+  J('nflteams').then((x) => { if (Array.isArray(x) && x.length) { G.nflteams = x; render(); } });
+  J('nbateams').then((x) => { if (Array.isArray(x) && x.length) { G.nbateams = x; render(); } });
   if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = fillRatings(c); if (d.length) G.lineups = d;
   render();
 }
@@ -1437,6 +1842,8 @@ async function load() {
   const [games, teams, lineups, pgl, props, hs, troster, news, table, nfltable, tprof, sched, nflg, nflinfo, nflp, hs2, hs3, fxs, socp, hs4, oddsR, ufcf, ufce, ufcd] = await Promise.all([J('games'), J('teams'), J('lineups'), J('pgl'), J('hubprops'), J('hs_nba'), J('troster'), J('news'), J('table'), J('nfltable'), J('tprof'), J('schedule'), J('nflgames'), J('nflinfo'), J('nflp'), Promise.resolve([]), Promise.resolve([]), J('fixtures'), J('socp'), Promise.resolve([]), J('odds'), J('ufcfights'), J('ufcevents'), J('ufcdetail')]);
   G.ufcf = Array.isArray(ufcf) ? ufcf : []; G.ufce = Array.isArray(ufce) ? ufce : []; G.ufcd = Array.isArray(ufcd) ? ufcd : []; G.odds = Array.isArray(oddsR) ? oddsR : []; G.fx = fxs || []; G.socp = socp || []; G.nflg = nflg; G.nflinfo = (nflinfo || []).map((x) => ({ ...x, matchup: typeof x.matchup === 'string' ? (() => { try { return JSON.parse(x.matchup.replace(/'/g, '"')); } catch (e) { return [x.matchup]; } })() : x.matchup })); G.nflp = nflp; [hs2, hs3, hs4].forEach((a) => (a || []).forEach((r) => { if (!G.hs.has(String(r.id))) G.hs.set(String(r.id), r.img); }));
   G.sched = Array.isArray(sched) ? sched : [];
+  J('nbateams').then((x) => { if (Array.isArray(x) && x.length) { G.nbateams = x; render(); } });
+  J('nflteams').then((x) => { if (Array.isArray(x) && x.length) { G.nflteams = x; render(); } });
   G.troster = troster; G.news = news; G.table = table; G.nfltable = nfltable; G.tprof = tprof;
   G.nbarate = await J('nbarate'); G.games = games; G.teams = fillRatings(teams); G.lineups = lineups; G.pgl = pgl; G.props = props; hs.forEach((r) => G.hs.set(String(r.id), r.img));
   await refreshLive();
@@ -1451,12 +1858,25 @@ async function load() {
   let tick = 0; S.t0 = todayLabel();
   setInterval(async () => {
     tick++; await refreshLive();
-    if (tick % 20 === 0) { if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } } const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]); J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; }); if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = fillRatings(c); if (d.length) G.lineups = d; }
+    if (tick % 20 === 0) await hubReload();
     const t = todayLabel();
     if (t !== S.t0) { S.t0 = t; S.day = t; const gs = dayGames(); const wp = gs.find((x) => G.props.some((p) => p.game === x.id)); S.game = (wp || gs[0] || {}).id || null; S.pid = null; pickPlayer(); }
     render();
   }, 30000);
 }
+// Reload the day's games, props, teams, lineups and schedule (the live feed has its own refresh).
+async function hubReload() { if (HV) { try { HV = await (await fetch('/hub.json', { cache: 'no-store' })).json(); } catch (e) { /* keep the old versions */ } } const [a, b, c, d] = await Promise.all([J('games'), J('hubprops'), J('teams'), J('lineups')]); J('schedule').then((x) => { if (Array.isArray(x) && x.length) G.sched = x; }); if (a.length) G.games = a; if (b.length) G.props = b; if (c.length) G.teams = fillRatings(c); if (d.length) G.lineups = d; }
+// Coming back to the app: live scores straight away, everything after 2+ minutes away. iPhone home-screen apps do not
+// always say they were hidden, so a heartbeat that stops while the app sleeps tells how long it was away.
+{ let beat = Date.now(), hidAt = 0, wokeAt = 0;
+  setInterval(() => { if (!document.hidden) beat = Date.now(); }, 10000);
+  const wake = async () => {
+    if (document.hidden) { hidAt = hidAt || Date.now(); return; }
+    const now = Date.now(), away = now - Math.min(beat, hidAt || now); hidAt = 0; beat = now;
+    if (now - wokeAt < 3000 || !S.t0) return; wokeAt = now; // S.t0: only once the page has finished starting
+    try { await refreshLive(); if (away >= 2 * 60000) await hubReload(); render(); } catch (e) { /* page not ready yet */ }
+  };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake); }
 async function refreshLive() {
   if (HV) { try { const r = await fetch(HV.live + '?t=' + Math.floor(Date.now() / 15000)); const j = await r.json(); G.live = j.games || []; G.box = j.box || []; } catch (e) { /* no live feed right now */ } return; } const [l, b] = await Promise.all([J('livegames'), J('livebox')]); G.live = Array.isArray(l) ? l : []; G.box = Array.isArray(b) ? b : []; }
 load();

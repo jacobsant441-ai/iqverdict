@@ -42,8 +42,11 @@ async function getJson(url) {
         for (const e of j.events || []) {
           const c = e.competitions && e.competitions[0]; if (!c) continue;
           const st = (c.status || e.status || {}).type || {};
-          if (st.state && st.state !== 'pre' && L.sp !== 'fb') continue; // live or finished: grade.js / history handle those (soccer has no other list, so its games stay on the day while live and for 3 hours after kick-off)
-          if (new Date(e.date).getTime() < now - 3 * 3600000) continue;
+          const started = st.state && st.state !== 'pre';
+          // live or finished NBA: grade.js / history handle those. Soccer has no other list, so its games stay on the day while
+          // live and for 3 hours after kick-off. NFL games stay too (the Hub's only NFL list), with the score, for 2 days.
+          if (started && L.sp === 'nba') continue;
+          if (new Date(e.date).getTime() < now - (L.sp === 'nfl' ? 48 : 3) * 3600000) continue;
           const A = c.competitors.find((x) => x.homeAway === 'away'), H = c.competitors.find((x) => x.homeAway === 'home'); if (!A || !H) continue;
           const map = L.sp === 'nba' ? NBA_CODE : L.sp === 'nfl' ? NFL_CODE : {};
           const ac = map[A.team.abbreviation] || A.team.abbreviation, hc = map[H.team.abbreviation] || H.team.abbreviation;
@@ -53,6 +56,9 @@ async function getJson(url) {
             sport: L.sp, ...(L.league ? { league: L.league } : {}), date: sydKey(e.date), id, away: ac, home: hc,
             away_name: L.sp === 'nba' ? A.team.shortDisplayName : A.team.displayName, home_name: L.sp === 'nba' ? H.team.shortDisplayName : H.team.displayName,
             kick: sydTime(e.date), iso: e.date, status: 'Scheduled',
+            ...(started && L.sp === 'nfl' ? { state: st.state, status_text: st.shortDetail || st.detail || '', away_code: ac, home_code: hc,
+              away_score: Number(A.score) || 0, home_score: Number(H.score) || 0,
+              linescore: JSON.stringify((H.linescores || []).map((q, i) => [Number(q.value) || 0, Number(((A.linescores || [])[i] || {}).value) || 0])) } : {}),
           });
         }
       }
@@ -62,5 +68,5 @@ async function getJson(url) {
   out.sort((a, b) => (a.iso < b.iso ? -1 : 1));
   fs.writeFileSync(path.join(DATA, 'schedule.json'), JSON.stringify(out));
   const by = {}; out.forEach((x) => { const k = x.league || x.sport.toUpperCase(); by[k] = (by[k] || 0) + 1; });
-  console.log(`schedule.json: ${out.length} upcoming games over ${DAYS} days (${Object.entries(by).map(([k, v]) => k + ' ' + v).join(', ')})` + (fails ? `; ${fails} ESPN requests failed` : ''));
+  console.log(`schedule.json: ${out.length} games over ${DAYS} days (${Object.entries(by).map(([k, v]) => k + ' ' + v).join(', ')})` + (fails ? `; ${fails} ESPN requests failed` : ''));
 })().catch((e) => { console.error(e); process.exit(1); });

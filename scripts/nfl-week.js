@@ -35,7 +35,13 @@ const slot = (iso) => { const d = new Date(iso); const et = new Intl.DateTimeFor
 (async () => {
   const sb = await getJson(`${SITE}scoreboard`);
   const season = (sb.season && sb.season.year) || new Date().getFullYear();
-  const events = (sb.events || []).filter((e) => e.competitions[0].status.type.state === 'pre');
+  let events = (sb.events || []).filter((e) => e.competitions[0].status.type.state === 'pre');
+  // Right after a week finishes the current scoreboard has nothing left to play: use next week's games instead of publishing an empty list.
+  if (!events.length && sb.week && sb.week.number) {
+    const nx = await getJson(`${SITE}scoreboard?week=${sb.week.number + 1}&seasontype=${(sb.season && sb.season.type) || 2}`).catch(() => null);
+    events = ((nx && nx.events) || []).filter((e) => e.competitions[0].status.type.state === 'pre');
+  }
+  if (!events.length) { console.log('NFL: no games left to play on ESPN; keeping the saved files'); process.exit(0); }
   // Every team's finished regular-season games
   const teamsR = await getJson(`${SITE}teams`);
   const teams = teamsR.sports[0].leagues[0].teams.map((t) => t.team);
@@ -120,9 +126,9 @@ const slot = (iso) => { const d = new Date(iso); const et = new Intl.DateTimeFor
   }
   const frac = (v) => { const m = String(v || '').match(/^(\d+)-(\d+)/); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
   const num = (v) => { const n = Number(String(v || '').replace(/[^\d.-]/g, '')); return isFinite(n) ? n : 0; };
-  const prof = (t) => {
-    const acc = { g: 0, oPass: 0, oRush: 0, oTot: 0, oPlays: 0, o3c: 0, o3a: 0, oRzc: 0, oRza: 0, oDrop: 0, sacks: 0, qbh: 0, tfl: 0, pd: 0, own3c: 0, own3a: 0, ownRzc: 0, ownRza: 0, ownYds: 0, ownPlays: 0, pen: 0, top: 0 };
-    for (const g of games[t] || []) {
+  const prof = (t, last) => {
+    const acc = { g: 0, oPass: 0, oRush: 0, oTot: 0, oPlays: 0, o3c: 0, o3a: 0, oRzc: 0, oRza: 0, oDrop: 0, sacks: 0, qbh: 0, tfl: 0, pd: 0, own3c: 0, own3a: 0, ownRzc: 0, ownRza: 0, ownYds: 0, ownPlays: 0, ownPass: 0, ownRush: 0, skTaken: 0, takeaway: 0, giveaway: 0, pen: 0, top: 0 };
+    for (const g of last ? (games[t] || []).slice(-last) : games[t] || []) {
       const bx = box[g.ev]; if (!bx) continue;
       const me = bx.tm.find((x) => x.team === t), op = bx.tm.find((x) => x.team !== t); if (!me || !op) continue;
       acc.g++;
@@ -131,19 +137,33 @@ const slot = (iso) => { const d = new Date(iso); const et = new Intl.DateTimeFor
       acc.o3c += c3; acc.o3a += a3; acc.oRzc += rzc; acc.oRza += rza; acc.oDrop += (att || 0) + sk;
       const d = bx.dfn[t] || {}; acc.sacks += d.sacks || sk; acc.qbh += d.QBHits || 0; acc.tfl += d.tacklesForLoss || 0; acc.pd += d.passesDefended || 0;
       const [m3c, m3a] = frac(me.st.thirdDownEff), [mrc, mra] = frac(me.st.redZoneAttempts);
-      acc.own3c += m3c; acc.own3a += m3a; acc.ownRzc += mrc; acc.ownRza += mra; acc.ownYds += num(me.st.totalYards); acc.ownPlays += num(me.st.totalOffensivePlays);
+      acc.own3c += m3c; acc.own3a += m3a; acc.ownRzc += mrc; acc.ownRza += mra; acc.skTaken += frac(me.st.sacksYardsLost)[0]; acc.takeaway += num(op.st.turnovers); acc.giveaway += num(me.st.turnovers); acc.ownPass += num(me.st.netPassingYards); acc.ownRush += num(me.st.rushingYards); acc.ownYds += num(me.st.totalYards); acc.ownPlays += num(me.st.totalOffensivePlays);
       acc.pen += frac(me.st.totalPenaltiesYards)[1];
       const tp = String(me.st.possessionTime || '0:0').split(':').map(Number); acc.top += (tp[0] || 0) + (tp[1] || 0) / 60;
     }
     const n = acc.g || 1, pc = (a, b) => (b ? Math.round((100 * a) / b) : null);
     return { d_games: acc.g, d_pass: r1(acc.oPass / n), d_rush: r1(acc.oRush / n), d_total: r1(acc.oTot / n), d_ypp: acc.oPlays ? r1(acc.oTot / acc.oPlays) : null,
       d_third: pc(acc.o3c, acc.o3a), d_rz: pc(acc.oRzc, acc.oRza), d_sacks_pg: r1(acc.sacks / n), d_qbhits_pg: r1(acc.qbh / n), d_pressure_pg: r1((acc.sacks + acc.qbh) / n), d_sack_rate: pc(acc.sacks, acc.oDrop), d_tfl_pg: r1(acc.tfl / n), d_pd_pg: r1(acc.pd / n),
-      o_third: pc(acc.own3c, acc.own3a), o_rz: pc(acc.ownRzc, acc.ownRza), o_ypp: acc.ownPlays ? r1(acc.ownYds / acc.ownPlays) : null, o_total: r1(acc.ownYds / n), pen_ypg: r1(acc.pen / n), top: acc.g ? (Math.floor(acc.top / n) + ':' + String(Math.round((acc.top / n % 1) * 60)).padStart(2, '0')) : null };
+      o_third: pc(acc.own3c, acc.own3a), o_rz: pc(acc.ownRzc, acc.ownRza), o_ypp: acc.ownPlays ? r1(acc.ownYds / acc.ownPlays) : null, o_total: r1(acc.ownYds / n), o_pass: r1(acc.ownPass / n), o_rush: r1(acc.ownRush / n), sk_taken: acc.skTaken, sk_made: r1(acc.sacks), tkaway: acc.takeaway, giveaway: acc.giveaway, pen_ypg: r1(acc.pen / n), top: acc.g ? (Math.floor(acc.top / n) + ':' + String(Math.round((acc.top / n % 1) * 60)).padStart(2, '0')) : null };
   };
   // League ranks for the defence numbers (1 = best)
   const allProf = Object.fromEntries(table.map((t) => [t.team, prof(t.team)]));
   const rk = (k, lowGood) => { const l = Object.entries(allProf).filter(([, v]) => v[k] != null).sort((a, b) => (lowGood ? a[1][k] - b[1][k] : b[1][k] - a[1][k])); return Object.fromEntries(l.map(([t], i) => [t, i + 1])); };
-  const rkPass = rk('d_pass', true), rkRush = rk('d_rush', true), rkPres = rk('d_pressure_pg', false), rkTot = rk('d_total', true);
+  const rkPass = rk('d_pass', true), rkRush = rk('d_rush', true), rkPres = rk('d_pressure_pg', false), rkTot = rk('d_total', true), rkOPass = rk('o_pass', false), rkORush = rk('o_rush', false), rkOTot = rk('o_total', false);
+  // last 5 games for every team (same numbers as the season ones) with league ranks, so the Hub's Last 5 tab matches Season
+  const l5s = {};
+  for (const t of Object.keys(allProf)) {
+    const l = (games[t] || []).slice(-5), p5 = prof(t, 5), hm = l.filter((g) => g.home && !g.neutral), aw = l.filter((g) => !g.home && !g.neutral), A5 = (a, f) => (a.length ? r1(avg(a.map(f))) : null);
+    l5s[t] = { n: l.length, wins: l.filter((g) => g.pf > g.pa).length, ppg: A5(l, (g) => g.pf), papg: A5(l, (g) => g.pa), margin: A5(l, (g) => g.pf - g.pa), total: A5(l, (g) => g.pf + g.pa), best: l.length ? Math.max(...l.map((g) => g.pf)) : null, low: l.length ? Math.min(...l.map((g) => g.pf)) : null,
+      away_pf: A5(aw, (g) => g.pf), away_pa: A5(aw, (g) => g.pa), home_pf: A5(hm, (g) => g.pf), home_pa: A5(hm, (g) => g.pa),
+      o_pass: p5.o_pass, o_rush: p5.o_rush, d_pass: p5.d_pass, d_rush: p5.d_rush, o_total: p5.o_total, d_total: p5.d_total, o_third: p5.o_third, o_rz: p5.o_rz, sacks_allowed: p5.sk_taken, d_sacks: p5.sk_made, takeaways: p5.tkaway, turnovers: p5.giveaway };
+  }
+  const lgP = avg(Object.values(l5s).map((x) => x.ppg).filter((x) => x != null)), lgA = avg(Object.values(l5s).map((x) => x.papg).filter((x) => x != null));
+  const rk5 = (k, lowGood) => { const l = Object.entries(l5s).filter(([, v]) => v[k] != null).sort((a, b) => (lowGood ? a[1][k] - b[1][k] : b[1][k] - a[1][k])); return Object.fromEntries(l.map(([t], i) => [t, i + 1])); };
+  const R5 = { off_rank: rk5('ppg', false), def_rank: rk5('papg', true), o_pass_rank: rk5('o_pass', false), o_rush_rank: rk5('o_rush', false), d_pass_rank: rk5('d_pass', true), d_rush_rank: rk5('d_rush', true) };
+  Object.keys(l5s).forEach((t) => { const x = l5s[t]; x.off_rating = x.ppg != null ? r1(x.ppg - lgP) : null; x.def_rating = x.papg != null ? r1(lgA - x.papg) : null; Object.keys(R5).forEach((k) => { x[k] = R5[k][t]; }); });
+  // every team's run/pass numbers and league ranks, so any NFL game in the Hub (even weeks away) can show them
+  write('nflteams.json', Object.keys(allProf).map((t) => ({ team: t, d_pass: allProf[t].d_pass, d_rush: allProf[t].d_rush, d_total: allProf[t].d_total, o_pass: allProf[t].o_pass, o_rush: allProf[t].o_rush, o_total: allProf[t].o_total, d_pass_rank: rkPass[t], d_rush_rank: rkRush[t], d_total_rank: rkTot[t], o_pass_rank: rkOPass[t], o_rush_rank: rkORush[t], o_total_rank: rkOTot[t], off_rating: r1(T[t].pf - lg.ppg), def_rating: r1(lg.papg - T[t].pa), off_rank: offRank[t], def_rank: defRank[t], o_third: allProf[t].o_third, o_rz: allProf[t].o_rz, sacks_allowed: allProf[t].sk_taken, d_sacks: allProf[t].sk_made, takeaways: allProf[t].tkaway, turnovers: allProf[t].giveaway, l5: l5s[t] })));
   const styleCache = {};
   const styleOf = async (t) => {
     if (styleCache[t]) return styleCache[t];
@@ -155,7 +175,7 @@ const slot = (iso) => { const d = new Date(iso); const et = new Intl.DateTimeFor
     const st = { pass_ypg: v('passing', 'passingYardsPerGame') != null ? r1(v('passing', 'passingYardsPerGame')) : null, rush_ypg: v('rushing', 'rushingYardsPerGame') != null ? r1(v('rushing', 'rushingYardsPerGame')) : null,
       pass_att: pa != null ? r1(pa / gp) : null, rush_att: ra != null ? r1(ra / gp) : null, pass_share: pa != null && ra != null ? Math.round((100 * pa) / (pa + ra)) : null,
       sacks_allowed: v('passing', 'sacks'), turnovers: v('miscellaneous', 'totalGiveaways'), d_sacks: v('defensive', 'sacks'), takeaways: v('miscellaneous', 'totalTakeaways'),
-      ...allProf[t], d_pass_rank: rkPass[t], d_rush_rank: rkRush[t], d_pressure_rank: rkPres[t], d_total_rank: rkTot[t] };
+      ...allProf[t], d_pass_rank: rkPass[t], d_rush_rank: rkRush[t], d_pressure_rank: rkPres[t], d_total_rank: rkTot[t], o_pass_rank: rkOPass[t], o_rush_rank: rkORush[t], o_total_rank: rkOTot[t] };
     const r = T[t];
     const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
     st.summary = `${st.pass_share == null ? 'Offence' : st.pass_share >= 60 ? 'Pass-first offence' : st.pass_share <= 50 ? 'Run-heavy offence' : 'Balanced offence'} (about ${Math.round(st.pass_att || 0)} pass attempts vs ${Math.round(st.rush_att || 0)} rushes) scoring ${r.pf} a game (${ord(offRank[t])} of 32) and allowing ${r.pa} (${ord(defRank[t])}).` + (st.d_pass_rank ? ` Defence ranks ${ord(st.d_pass_rank)} against the pass and ${ord(st.d_rush_rank)} against the run, with ${st.d_pressure_pg} sacks + QB hits a game (${ord(st.d_pressure_rank)}).` : '');
