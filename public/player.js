@@ -12,11 +12,12 @@ const ppCur = () => { if (PM !== 'nba') return AT_CUR[AT.sp]; if (ppCurG !== SSX
 const PB_K = ['q1p', 'q1r', 'q1a', 'h1p', 'h1r', 'h1a', 'q1t'];
 const MKS = [
   ['pts', 'Points', 'Pts'], ['ast', 'Assists', 'Ast'], ['reb', 'Rebounds', 'Reb'], ['tpm', 'Threes', '3PM'],
+  ['stl', 'Steals', 'Stl'], ['blk', 'Blocks', 'Blk'], ['sb', 'Stl+Blk', 'S+B'],
   ['pa', 'Pts+Ast', 'P+A'], ['pr', 'Pts+Reb', 'P+R'], ['ra', 'Reb+Ast', 'R+A'], ['pra', 'Pts+Reb+Ast', 'PRA'],
   ['fan', 'Fantasy score', 'Fant'], ['dd', 'Double double', 'DD'], ['td', 'Triple double', 'TD'],
   ['q1p', '1Q Points', '1Q Pts'], ['q1r', '1Q Rebounds', '1Q Reb'], ['q1a', '1Q Assists', '1Q Ast'], ['q1t', '1Q Threes', '1Q 3PM'],
   ['h1p', '1H Points', '1H Pts'], ['h1r', '1H Rebounds', '1H Reb'], ['h1a', '1H Assists', '1H Ast'],
-  ['stl', 'Steals', 'Stl'], ['blk', 'Blocks', 'Blk'], ['sb', 'Stl+Blk', 'S+B'], ['to', 'Turnovers', 'TO'], ['pf', 'Fouls', 'PF'],
+  ['to', 'Turnovers', 'TO'], ['pf', 'Fouls', 'PF'],
   ['fgm', 'FG made', 'FGM'], ['fg2', '2PT made', '2PM'], ['fga', 'FG attempted', 'FGA'], ['tpa', '3PT attempted', '3PA'], ['ftm', 'FT made', 'FTM'], ['fta', 'FT attempted', 'FTA'], ['min', 'Minutes', 'Min'],
 ];
 const MK_NAME0 = Object.fromEntries(MKS.map(([k, l]) => [k, l])), MK_SHORT0 = Object.fromEntries(MKS.map(([k, , s]) => [k, s]));

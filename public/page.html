@@ -76,7 +76,7 @@
 <div class="ppstripw" id="ppstripw" data-draw="ppstrip" data-source="pgl games schedule pstats props75 top props history"></div>
 <section class="ppwrap" id="ppwrap" data-draw="pp" data-source="pgl h2h pbp hs_nba troster games schedule pstats props75 top props propbook history news"></section>
 <section class="card sec"><h2>Averages</h2><p class="muted">Per game. Regular season and playoffs, from ESPN game logs.</p><div class="scroll" id="plavg" data-draw="plavg" data-source="pgl"></div></section>
-<section class="card sec"><div class="plh"><h2>Best and worst games</h2><div class="chips" id="plstat"><button type="button" data-st="pra" class="on">PRA</button><button type="button" data-st="pts">PTS</button><button type="button" data-st="reb">REB</button><button type="button" data-st="ast">AST</button><button type="button" data-st="tpm">3PM</button></div></div><p class="muted plseason" data-draw="plseason" data-source="pgl"></p><div class="plbw"><div><h3>Top performances</h3><div class="plgl" data-draw="plbest" data-source="pgl"></div></div><div><h3>Worst performances</h3><div class="plgl" data-draw="plworst" data-source="pgl"></div></div></div></section>
+<section class="card sec"><div class="plh"><h2>Best and worst games</h2><div class="chips" id="plstat"><button type="button" data-st="pra" class="on">PRA</button><button type="button" data-st="pts">PTS</button><button type="button" data-st="reb">REB</button><button type="button" data-st="ast">AST</button><button type="button" data-st="tpm">3PM</button><button type="button" data-st="stl">STL</button><button type="button" data-st="blk">BLK</button></div></div><p class="muted plseason" data-draw="plseason" data-source="pgl"></p><div class="plbw"><div><h3>Top performances</h3><div class="plgl" data-draw="plbest" data-source="pgl"></div></div><div><h3>Worst performances</h3><div class="plgl" data-draw="plworst" data-source="pgl"></div></div></div></section>
 <section class="card sec"><h2>Upcoming games</h2><p class="muted">Open a game to see how he has played against that team over the last three seasons.</p><div id="plnext" data-draw="plnext" data-source="pgl games schedule pred history"></div></section>
 <section class="card sec"><h2>Recent games</h2><p class="muted">His last 15 games, newest first.</p><div class="scroll" data-draw="pllog" data-source="pgl"></div></section>
 </div>
@@ -1756,7 +1756,7 @@ document.querySelectorAll('#ssq').forEach((inp) => {
 // ---- player page: season numbers, best and worst games, upcoming games with head-to-head history
 const PL = { name: '', stat: 'pra', prev: null };
 const PLK = { date: 0, season: 1, team: 2, opp: 3, ha: 4, res: 5, score: 6, min: 7, pts: 8, reb: 9, ast: 10, tpm: 11, stl: 12, blk: 13, to: 14, fgm: 15, fga: 16, tpa: 17, ftm: 18, fta: 19, pf: 20, po: 21 };
-const PLS = { pts: 'PTS', reb: 'REB', ast: 'AST', tpm: '3PM', pra: 'PRA' };
+const PLS = { pts: 'PTS', reb: 'REB', ast: 'AST', tpm: '3PM', stl: 'STL', blk: 'BLK', pra: 'PRA' };
 const plCache = new Map();
 const plRow = (name) => rows('pgl').find((r) => r.player === name) || rows('pgl').find((r) => norm(r.player) === norm(name));
 const plGames = (r) => {
@@ -1795,17 +1795,17 @@ const plGameRow = (g, cls, k) => {
   const d = el('div', null, 'plg ' + cls);
   const v = el('div', null, 'v'); v.append(document.createTextNode(String(g[k])), el('small', PLS[k]));
   const w = el('div', null, 'w'); w.append(el('b', (g.ha === 'H' ? 'vs ' : '@ ') + g.opp), el('span', plDate(g.date) + ' · ' + g.res + ' ' + g.score));
-  d.append(v, w, el('div', g.pts + ' pts · ' + g.reb + ' reb · ' + g.ast + ' ast · ' + g.tpm + ' 3pm · ' + g.min + ' min', 'ln'));
+  d.append(v, w, el('div', g.pts + ' pts · ' + g.reb + ' reb · ' + g.ast + ' ast · ' + g.tpm + ' 3pm · ' + g.stl + ' stl · ' + g.blk + ' blk · ' + g.min + ' min', 'ln'));
   return d;
 };
 const plTable = (gs, hiKey) => {
   const t = el('table', null, 'pltb'), th = el('thead'), hr = el('tr');
-  ['Date', 'Season', 'Opp', 'Result', 'MIN', 'PTS', 'REB', 'AST', '3PM', 'PRA', 'FG'].forEach((h, i) => { const c = thc(h); if (i > 3) c.className = 'num'; hr.append(c); });
+  ['Date', 'Season', 'Opp', 'Result', 'MIN', 'PTS', 'REB', 'AST', '3PM', 'STL', 'BLK', 'PRA', 'FG'].forEach((h, i) => { const c = thc(h); if (i > 3) c.className = 'num'; hr.append(c); });
   th.append(hr); const tb = el('tbody');
   gs.forEach((g) => {
     const tr = el('tr');
-    const cells = [plDate(g.date), g.season, (g.ha === 'H' ? 'vs ' : '@ ') + g.opp, g.res + ' ' + g.score, g.min, g.pts, g.reb, g.ast, g.tpm, g.pra, g.fgm + '-' + g.fga];
-    cells.forEach((v, i) => { const c = tdc(v); if (i === 3) c.className = g.res; if (i > 3) c.classList.add('num'); if (hiKey && ['min', 'pts', 'reb', 'ast', 'tpm', 'pra'][i - 4] === hiKey) c.classList.add('hi'); tr.append(c); });
+    const cells = [plDate(g.date), g.season, (g.ha === 'H' ? 'vs ' : '@ ') + g.opp, g.res + ' ' + g.score, g.min, g.pts, g.reb, g.ast, g.tpm, g.stl, g.blk, g.pra, g.fgm + '-' + g.fga];
+    cells.forEach((v, i) => { const c = tdc(v); if (i === 3) c.className = g.res; if (i > 3) c.classList.add('num'); if (hiKey && ['min', 'pts', 'reb', 'ast', 'tpm', 'stl', 'blk', 'pra'][i - 4] === hiKey) c.classList.add('hi'); tr.append(c); });
     tb.append(tr);
   });
   t.append(th, tb); return t;
@@ -1830,9 +1830,9 @@ dash.draw('plavg', (box) => {
   if (gs.length >= 5) lines.push(['Last 5 games', gs.slice(0, 5)]);
   plSeasons(gs).filter((s) => s !== cur).forEach((s) => lines.push([s, gs.filter((g) => g.season === s)]));
   const t = el('table', null, 'pltb'), th = el('thead'), hr = el('tr');
-  ['', 'GP', 'MIN', 'PTS', 'REB', 'AST', '3PM', 'PRA', 'FG%'].forEach((h, i) => { const x = thc(h); if (i) x.className = 'num'; hr.append(x); });
+  ['', 'GP', 'MIN', 'PTS', 'REB', 'AST', '3PM', 'STL', 'BLK', 'PRA', 'FG%'].forEach((h, i) => { const x = thc(h); if (i) x.className = 'num'; hr.append(x); });
   th.append(hr); const tb = el('tbody');
-  lines.forEach(([l, g]) => { const tr = el('tr'); tr.append(tdc(l)); [g.length, f1(plAvg(g, 'min')), f1(plAvg(g, 'pts')), f1(plAvg(g, 'reb')), f1(plAvg(g, 'ast')), f1(plAvg(g, 'tpm')), f1(plAvg(g, 'pra')), plPct(g)].forEach((v) => { const x = tdc(v); x.className = 'num'; tr.append(x); }); tb.append(tr); });
+  lines.forEach(([l, g]) => { const tr = el('tr'); tr.append(tdc(l)); [g.length, f1(plAvg(g, 'min')), f1(plAvg(g, 'pts')), f1(plAvg(g, 'reb')), f1(plAvg(g, 'ast')), f1(plAvg(g, 'tpm')), f1(plAvg(g, 'stl')), f1(plAvg(g, 'blk')), f1(plAvg(g, 'pra')), plPct(g)].forEach((v) => { const x = tdc(v); x.className = 'num'; tr.append(x); }); tb.append(tr); });
   t.append(th, tb); box.replaceChildren(t);
 });
 dash.draw('plseason', (p) => {
@@ -1877,7 +1877,7 @@ dash.draw('plnext', (box) => {
     const body = el('div', null, 'plupb');
     if (vs.length) {
       const cmp = el('div', null, 'plcmp');
-      [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['tpm', '3PM'], ['pra', 'PRA']].forEach(([k, l]) => {
+      [['pts', 'PTS'], ['reb', 'REB'], ['ast', 'AST'], ['tpm', '3PM'], ['stl', 'STL'], ['blk', 'BLK'], ['pra', 'PRA']].forEach(([k, l]) => {
         const a = plAvg(vs, k), b = plAvg(ref, k), diff = a - b;
         const c = el('div'); c.append(el('span', l + ' vs ' + u.opp), el('b', f1(a)), el('em', (Math.abs(diff) < 0.05 ? 'same as' : (diff > 0 ? '+' : '') + f1(diff) + ' vs') + ' his ' + f1(b) + ' avg', Math.abs(diff) < 0.5 ? 'eq' : diff > 0 ? 'up' : 'dn'));
         cmp.append(c);
